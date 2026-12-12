@@ -66,6 +66,7 @@ export function buildActionHistory(
         parts.push(
           `${healthChange > 0 ? "+" : "−"}${Math.abs(healthChange)} HP`,
         );
+      if (current?.zeroDamage) parts.push("0 damage");
       const applied =
         current?.activeEffects.filter(
           (effect) => !previous?.activeEffects.includes(effect),

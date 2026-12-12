@@ -214,6 +214,10 @@
   border-color: #acd8b4;
   background: #3e654c;
 }
+.tactical-spell-guidance i[data-kind="area"] {
+  border-color: #ffdb86;
+  background: #c28923;
+}
 .tactical-spell-guidance i[data-kind="move"] {
   border: 2px solid #8ccfff;
   background: transparent;

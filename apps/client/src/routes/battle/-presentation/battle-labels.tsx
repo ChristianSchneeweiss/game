@@ -85,6 +85,11 @@ export function BattleLabels(props: LabelProps) {
               details={props.conditions}
               entityName={label}
             />
+            {props.contact && stats?.zeroDamage && (
+              <b className="battle-float">
+                0<span>damage</span>
+              </b>
+            )}
             {reaction && (
               <b
                 className="battle-float"

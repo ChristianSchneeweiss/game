@@ -3,15 +3,14 @@ import type { Entity } from "@loot-game/game/entity-types";
 import type { CastSelection, Tile } from "@loot-game/game/tactical/types";
 import {
   footprintTiles,
-  legalSelections,
   potentialSelections,
   queryCast,
   reachableTiles,
+  tileKey,
 } from "@loot-game/game/tactical/queries";
 import type { BattleMessage } from "../../../../../server/src/battle/protocol";
 import type { BattleConnection } from "./use-battle-connection";
 import { sameTile } from "../-presentation/tactical-presentation";
-import { tileKey } from "@loot-game/game/tactical/queries";
 import { buildThreatPreview } from "../-presentation/tactical-threat";
 import type { Stats } from "../-presentation/timeline";
 import { buildSpellGuidance } from "../-presentation/spell-guidance";
@@ -20,6 +19,7 @@ type Plan = {
   spellId?: string;
   selection?: CastSelection;
   destination?: Tile;
+  clickedAt?: number;
   pendingId?: string;
   error?: string;
 };
@@ -58,10 +58,7 @@ export function useTacticalCommands(
   const spell = activeEntity?.spells.find(
     (entry) => entry.config.id === plan.spellId,
   );
-  const targeting =
-    spell?.config.type === "basic-attack"
-      ? (activeEntity?.weaponAttackProfile?.targeting ?? spell.config.targeting)
-      : spell?.config.targeting;
+  const targeting = spell?.config.targeting;
   const reachable = useMemo(
     () =>
       grid && activeEntity && canChoose
@@ -70,13 +67,6 @@ export function useTacticalCommands(
           )
         : [],
     [grid, actors, activeEntity, canChoose, remaining],
-  );
-  const legal = useMemo(
-    () =>
-      grid && activeEntity && targeting && canChoose
-        ? legalSelections(grid, actors, activeEntity.id, targeting)
-        : [],
-    [grid, actors, activeEntity, targeting, canChoose],
   );
   const spellGuidance = useMemo(
     () =>
@@ -98,21 +88,6 @@ export function useTacticalCommands(
         : undefined,
     [grid, actors, activeEntity, targeting, plan.selection],
   );
-  const targetChoices = useMemo(() => {
-    const choices = new Map<string, CastSelection>();
-    if (grid && activeEntity && targeting)
-      for (const selection of legal) {
-        for (const id of queryCast(
-          grid,
-          actors,
-          activeEntity.id,
-          targeting,
-          selection,
-        ).recipientIds)
-          if (!choices.has(id)) choices.set(id, selection);
-      }
-    return choices;
-  }, [grid, actors, activeEntity, targeting, legal]);
   const move = reachable.find((entry) =>
     sameTile(entry.tile, plan.destination),
   );
@@ -182,63 +157,66 @@ export function useTacticalCommands(
     const selected = activeEntity?.spells.find(
       (entry) => entry.config.id === spellId,
     );
-    const aim = (
-      selected?.config.type === "basic-attack"
-        ? (activeEntity?.weaponAttackProfile?.targeting ??
-          selected.config.targeting)
-        : selected?.config.targeting
-    )?.aim;
+    const aim = selected?.config.targeting?.aim;
     setPlan({
       spellId,
       selection: aim === "caster" || aim === "global" ? { aim } : undefined,
     });
     return true;
   };
-  const selectTile = (tile: Tile) => {
+  const selectTile = (tile: Tile, click: MouseEvent) => {
     if (!canChoose || latest.current.pendingId || !grid || !activeEntity)
       return;
-    if (!spell) {
-      setPlan({ destination: tile });
-      return;
-    }
     if (
+      !spell ||
       spellGuidance?.castPositions.some((position) => sameTile(position, tile))
     ) {
-      setPlan({ destination: tile });
+      const previous = latest.current;
+      const clickedAt = click.detail > 0 ? click.timeStamp : undefined;
+      if (
+        clickedAt !== undefined &&
+        previous.clickedAt !== undefined &&
+        sameTile(previous.destination, tile) &&
+        (click.detail === 2 || clickedAt - previous.clickedAt <= 400) &&
+        reachable.some((entry) => sameTile(entry.tile, tile))
+      ) {
+        commit({ type: "move", destination: tile });
+        return;
+      }
+      setPlan({ destination: tile, clickedAt });
+      return;
+    }
+    if (!spellGuidance) return;
+    if (targeting?.aim === "caster" || targeting?.aim === "global") return;
+    const occupant = actors.find(
+      (actor) => actor.health > 0 && sameTile(grid.positions[actor.id], tile),
+    );
+    const choice =
+      spellGuidance.aims.get(tileKey(tile)) ??
+      (occupant && spellGuidance.targets.get(occupant.id));
+    if (choice) {
+      setPlan({ spellId: spell.config.id, selection: choice });
       return;
     }
     if (targeting?.aim === "tile")
       setPlan({ spellId: spell.config.id, selection: { aim: "tile", tile } });
     if (targeting?.aim === "direction") {
-      const selection = [
-        ...legal,
-        ...potentialSelections(grid, activeEntity.id, targeting),
-      ].find((candidate) =>
+      const selection = potentialSelections(
+        grid,
+        activeEntity.id,
+        targeting,
+      ).find((candidate) =>
         footprintTiles(grid, activeEntity.id, targeting, candidate).some(
           (position) => sameTile(position, tile),
         ),
       );
-      if (selection) setPlan({ spellId: spell.config.id, selection });
+      setPlan({ spellId: spell.config.id, selection });
     }
   };
   const selectActor = (entityId: string) => {
-    if (
-      !canChoose ||
-      latest.current.pendingId ||
-      !grid ||
-      !activeEntity ||
-      !spell
-    )
-      return;
-    if (targeting?.aim === "direction") {
-      const selection = targetChoices.get(entityId);
-      if (selection) {
-        setPlan({ spellId: spell.config.id, selection });
-        return;
-      }
-    }
-    const tile = grid.positions[entityId];
-    if (tile) selectTile(tile);
+    if (!canChoose || latest.current.pendingId || !spell) return;
+    const selection = spellGuidance?.targets.get(entityId);
+    if (selection) setPlan({ spellId: spell.config.id, selection });
   };
   const commit = (
     action:
@@ -276,28 +254,13 @@ export function useTacticalCommands(
   const cancelSpell = () => {
     if (!latest.current.pendingId) setPlan({});
   };
-  const anchorKeys = new Set(
-    legal.flatMap((selection) =>
-      selection.aim === "tile" ? [tileKey(selection.tile)] : [],
-    ),
-  );
-  const validTargets =
-    targeting?.aim === "tile" && grid
-      ? connection.participants
-          .filter(
-            (actor) =>
-              grid.positions[actor.id] &&
-              anchorKeys.has(tileKey(grid.positions[actor.id])),
-          )
-          .map((actor) => actor.id)
-      : [...targetChoices.keys()];
   return {
     canChoose,
     canCast,
     pending,
     error: plan.error,
     activeSpell: plan.spellId ?? null,
-    validTargets,
+    validTargets: spellGuidance ? [...spellGuidance.targets.keys()] : [],
     chosenTargets: preview?.recipientIds ?? [],
     automaticTargets:
       targeting?.aim === "global" || targeting?.aim === "caster",
@@ -321,7 +284,7 @@ export function useTacticalCommands(
           actors,
           remaining,
           reachable,
-          legal,
+          legal: spellGuidance?.legal ?? [],
           preview,
           selection: plan.selection,
           threatId,

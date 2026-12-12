@@ -236,7 +236,7 @@ function CameraAndMetrics({
         const vertical = Math.max(26, ((1 - point.y) * size.height) / 2);
         label.style.transform = `translate(${horizontal}px, ${vertical}px) translate(-50%, -100%)`;
         label.style.visibility = "visible";
-        if (contact?.targets.has(id)) {
+        if (contact) {
           const number = label.querySelector<HTMLElement>(".battle-float");
           const loss = label.querySelector<HTMLElement>(".battle-health-loss");
           const progress = motionScale ? phase : 0.35;
@@ -312,6 +312,8 @@ function Diorama({
         : formation(props.participants),
     [props.participants, props.grid],
   );
+  const pickingTiles =
+    !!props.tactical?.targeting || !!props.tactical?.reachable.length;
   const recovery = () =>
     recoveryProgress(props.phaseProgress(), props.durationMs, props.contact);
   useFrame(() => {
@@ -412,15 +414,7 @@ function Diorama({
           selected={props.selected.includes(entity.id)}
           legal={props.legal.includes(entity.id)}
           active={props.activeId === entity.id}
-          // Movement planning picks the ground through the miniature's tall hitbox.
-          onPick={
-            props.tactical &&
-            (!props.tactical.targeting ||
-              (props.tactical.spellGuidance?.castPositions.length ?? 0) > 0) &&
-            props.tactical.reachable.length > 0
-              ? undefined
-              : props.onPick
-          }
+          onPick={pickingTiles ? undefined : props.onPick}
           appearance={appearanceFor(entity, props.participants)}
           position={positions.get(entity.id)!}
           asset={assets.get(miniatureFor(entity).url)?.asset}

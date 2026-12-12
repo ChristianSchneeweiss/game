@@ -19,9 +19,10 @@ const browser = await chromium.launch({
   ],
 });
 
-async function open() {
+async function open(viewport = { width: 390, height: 844 }, hasTouch = false) {
   const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
+    viewport,
+    hasTouch,
     reducedMotion: "reduce",
   });
   await page.goto(`${base}?state=battle-mobile#/battle/live`);
@@ -200,6 +201,92 @@ try {
   assert.equal(await commandCount(page, "move"), 1);
   console.log("PASS mobile movement and view-switch selection preservation");
   await page.close();
+
+  const touch = await open(undefined, true);
+  await touch.getByRole("button", { name: "Cards", exact: true }).tap();
+  const destination = touch.getByRole("button", {
+    name: /^Tile 3, 5: empty; reachable/,
+  });
+  await destination.scrollIntoViewIfNeeded();
+  const bounds = await destination.boundingBox();
+  const tap = () =>
+    touch.touchscreen.tap(
+      bounds.x + bounds.width / 2,
+      bounds.y + bounds.height / 2,
+    );
+  await tap();
+  await tap();
+  await touch.getByText("Movement 2 / 3", { exact: true }).waitFor();
+  assert.equal(await commandCount(touch, "move"), 1);
+  console.log("PASS double-tapping a Cards tile moves exactly once");
+  await touch.close();
+
+  const adjacent = await open({ width: 1440, height: 1000 });
+  await adjacent.waitForFunction(
+    () =>
+      document.querySelector('[data-entity-label="enemy"]')?.style.transform,
+  );
+  const verdict = adjacent.getByRole("button", { name: /^Final Verdict/ });
+  await verdict.click();
+  const field = await adjacent.locator("canvas").boundingBox();
+  const golem = await adjacent
+    .locator('[data-entity-label="enemy"]')
+    .boundingBox();
+  const column = golem.x + golem.width / 2;
+  assert.match(
+    await adjacent.locator(".battle-prepared-targets").innerText(),
+    /No target in range/,
+  );
+  await adjacent.mouse.dblclick(column, field.y + field.height / 2);
+  await adjacent.getByText("Movement 1 / 3", { exact: true }).waitFor();
+  assert.equal(await commandCount(adjacent, "move"), 1);
+  console.log("PASS double-clicking a blue 3D tile moves into range once");
+  await verdict.click();
+  await adjacent.waitForFunction(() => {
+    const hero = document.querySelector('[data-entity-label="hero"]');
+    const field = document.querySelector("canvas").getBoundingClientRect();
+    return hero.getBoundingClientRect().bottom < field.y + field.height / 2;
+  });
+  const hero = await adjacent
+    .locator('[data-entity-label="hero"]')
+    .boundingBox();
+  await adjacent.mouse.dblclick(column, hero.y + hero.height + 8);
+  await adjacent
+    .locator('[data-entity-label="enemy"][data-state="selected"]')
+    .waitFor();
+  const cast = adjacent.getByRole("button", { name: "Cast", exact: true });
+  assert.ok(await cast.isEnabled());
+  await adjacent.mouse.click(column, golem.y + golem.height + 8);
+  await adjacent.waitForFunction(
+    () => document.querySelector(".battle-cast-button")?.disabled,
+  );
+  await adjacent.mouse.click(column, hero.y + hero.height + 8);
+  await adjacent.waitForFunction(
+    () => !document.querySelector(".battle-cast-button")?.disabled,
+  );
+  console.log("PASS empty ground behind a legal target clears the aim");
+  assert.equal(await commandCount(adjacent, "move"), 1);
+  assert.equal(await commandCount(adjacent, "castSpatial"), 0);
+  await adjacent.screenshot({ path: path.join(output, "adjacent-aim.png") });
+  await cast.click();
+  await adjacent.waitForFunction(() =>
+    window.sanctumPreview.commands.some(
+      (command) => command.path === "castSpatial",
+    ),
+  );
+  assert.deepEqual(
+    await adjacent.evaluate(
+      () =>
+        window.sanctumPreview.commands.find(
+          (command) => command.path === "castSpatial",
+        ).input.selection,
+    ),
+    { aim: "tile", tile: { x: 2, y: 2 } },
+  );
+  console.log(
+    "PASS green enemy tile stays selectable behind the adjacent hero",
+  );
+  await adjacent.close();
 
   const recovery = await open();
   await recovery.waitForFunction(

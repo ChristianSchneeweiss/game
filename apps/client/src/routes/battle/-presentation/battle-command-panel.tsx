@@ -28,10 +28,14 @@ export function BattleCommandPanel({
   );
   const description =
     selected && session.spellDescription.get(selected.config.id);
-  const spellText =
+  const descriptionText =
     description?.text.replace(/\d+\.\d{5,}/g, (value) =>
       String(Number(Number(value).toPrecision(12))),
     ) ?? "Loading spell details…";
+  const spellText =
+    description && selected?.config.type === "basic-attack"
+      ? `${descriptionText} ${actor?.weaponAttackProfile?.damageType === "MAGICAL" ? "Magic resistance" : "Armor"} can reduce this to 0.`
+      : descriptionText;
   const mana = actor ? (stats.get(actor.id)?.mana ?? actor.mana) : 0;
   const health = actor ? (stats.get(actor.id)?.health ?? actor.health) : 0;
   return (
@@ -172,9 +176,13 @@ export function BattleCommandPanel({
                     : "Target"}
                 </span>{" "}
                 {targetNames ||
-                  (session.validTargets
-                    ? "Choose a highlighted target"
-                    : "Finding targets…")}
+                  (session.tactical?.spellGuidance
+                    ? session.tactical.legal.length
+                      ? "Choose a green tile"
+                      : "No target in range"
+                    : session.validTargets
+                      ? "Choose a highlighted target"
+                      : "Finding targets…")}
               </p>
               {compact ? (
                 <>

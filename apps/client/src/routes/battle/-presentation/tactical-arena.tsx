@@ -8,7 +8,6 @@ import { arenaPalette } from "./arena-palette";
 import { ArenaFrame } from "./arena-frame";
 import {
   TILE_SIZE,
-  selectionTile,
   tileKey,
   tileToWorld,
   worldToTile,
@@ -74,17 +73,13 @@ export function TacticalArena({
       : [],
   );
   const origin = grid.positions[grid.activation?.entityId ?? ""];
-  const anchors = new Set(
-    tactical?.legal.flatMap((selection) => {
-      const tile = selectionTile(selection, origin);
-      return tile ? [tileKey(tile)] : [];
-    }),
-  );
+  const anchors = tactical?.spellGuidance?.aims;
   const spellRange = new Set(tactical?.spellGuidance?.range.map(tileKey));
   const castPositions = new Set(
     tactical?.spellGuidance?.castPositions.map(tileKey),
   );
-  const area = new Set((tactical?.preview?.tiles ?? footprint)?.map(tileKey));
+  const preview = tactical?.preview?.legal ? tactical.preview.tiles : undefined;
+  const area = new Set((preview ?? footprint)?.map(tileKey));
   const path = new Set(tactical?.path.map(tileKey));
   const threatened = new Set(tactical?.threat?.attacks.map(tileKey));
   const charged = new Set(
@@ -132,11 +127,18 @@ export function TacticalArena({
       {battlefieldTiles(grid).map((tile) => {
         const key = tileKey(tile),
           position = tileToWorld(tile, grid.battlefield);
+        const outline = castPositions.has(key)
+          ? "#8ccfff"
+          : preview && area.has(key) && tactical?.targeting?.aim !== "global"
+            ? "#ffdf89"
+            : anchors?.has(key)
+              ? "#87ffc5"
+              : undefined;
         const color = area.has(key)
           ? "#ffc452"
           : path.has(key)
             ? "#71faff"
-            : anchors.has(key)
+            : anchors?.has(key)
               ? "#51dfab"
               : spellRange.has(key)
                 ? "#c39754"
@@ -159,21 +161,21 @@ export function TacticalArena({
                 roughness={0.8}
               />
             </mesh>
-            {(movement.has(key) || anchors.has(key)) && (
+            {(movement.has(key) || anchors?.has(key)) && (
               <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.081, 0]}>
                 <ringGeometry args={[0.108, 0.17, 4]} />
                 <meshBasicMaterial
-                  color={anchors.has(key) ? "#c7ffbd" : "#91e9fa"}
+                  color={anchors?.has(key) ? "#c7ffbd" : "#91e9fa"}
                 />
               </mesh>
             )}
-            {castPositions.has(key) && (
+            {outline && (
               <mesh
                 rotation={[-Math.PI / 2, 0, Math.PI / 4]}
                 position={[0, 0.09, 0]}
               >
                 <ringGeometry args={[TILE_SIZE * 0.61, TILE_SIZE * 0.66, 4]} />
-                <meshBasicMaterial color="#8ccfff" />
+                <meshBasicMaterial color={outline} toneMapped={false} />
               </mesh>
             )}
             {(threatened.has(key) || charged.has(key)) && (
@@ -203,7 +205,7 @@ export function TacticalArena({
             event.point.z,
             grid.battlefield,
           );
-          if (tile) tactical?.selectTile(tile);
+          if (tile) tactical?.selectTile(tile, event.nativeEvent);
         }}
       >
         <planeGeometry args={[width * TILE_SIZE, height * TILE_SIZE]} />

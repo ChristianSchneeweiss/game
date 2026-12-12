@@ -8,11 +8,13 @@ The [approved specification](spec.md) settles the original design destination, a
 
 ## Playing
 
-Each actionable activation grants Movement, defaulting to 3. Select a destination to preview its shortest orthogonal path, then confirm **Move**. Several moves share the same allowance. Casting ends the activation; **End Turn** passes before or after moving. Stun and charge prevent voluntary actions. Equipment, passive modifiers and effects can change Movement independently of Agility.
+Each actionable activation grants Movement, defaulting to 3. Click or tap once to preview the shortest orthogonal path. Double-click or double-tap the same reachable destination to move, or confirm the preview with **Move**. Several moves share the same allowance. Casting ends the activation. **End Turn** passes before or after moving. Stun and charge prevent voluntary actions. Equipment, passive modifiers and effects can change Movement independently of Agility.
 
 Select a spell, choose a tile or direction if needed, then confirm **Cast**. An area may be centered on an empty tile if its footprint contains an eligible recipient. Range measures Manhattan distance to the center; the full pattern clips only at board edges. Living entities and marked obstacles block movement. Attacks pass through obstacles and intervening actors.
 
-The 3D presentation supports tile picking, actor selection and recorded movement paths. **Tile controls and threat preview** expands the accessible grid; Cards shows the grid directly. Arrow keys navigate its cells, and Enter or touch selects. Directional actor selection chooses a legal orientation containing that actor. Selecting or inspecting never commits an action.
+When moving or aiming in 3D, clicks pass through miniatures and labels to the tile underneath. Use the **Target** buttons to choose an actor directly. **Tile controls and threat preview** expands the accessible grid. Cards shows the grid directly. Arrow keys navigate its cells and Enter selects a tile. Directional actor selection chooses a legal orientation containing that actor. Selecting a target never casts a spell.
+
+Basic Attack shows damage before defenses. Armor reduces physical damage and magic resistance reduces magical damage. A hit that deals no damage shows **0 damage** on the target and in the battle log.
 
 Live battles keep the battlefield and action controls within the viewport, with a side dock on desktop and a compact dock below the board on phones. Compact overhead health labels leave tiles available for movement. Entity details open in an inspector dialog. Selecting a spell shows its reach, valid aims and reachable positions from which an out-of-range spell could be cast. Selecting a blue position prepares a move for confirmation. The legend reserves its space so selecting, switching or cancelling a spell never resizes the battlefield.
 

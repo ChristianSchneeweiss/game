@@ -11,6 +11,7 @@ export type Stats = {
   health: number;
   mana: number;
   deltaHealth: number;
+  zeroDamage?: boolean;
   deltaMana: number;
   cooldowns: Map<string, number>;
   activeEffects: string[];
@@ -114,6 +115,7 @@ export function buildTimeline(
         {
           ...s,
           deltaHealth: 0,
+          zeroDamage: undefined,
           deltaMana: 0,
           roll: undefined,
           cooldowns: new Map(s.cooldowns),
@@ -284,6 +286,8 @@ export function buildTimeline(
           s.deltaHealth += healing;
           cue.targetIds.push(entity.id);
         }
+        if (damageApplied?.get(entity.id) === 0 && s.deltaHealth === 0)
+          s.zeroDamage = true;
         const applied = effectsApplied?.get(entity.id);
         if (applied) {
           s.activeEffects = [...new Set([...s.activeEffects, ...applied])];

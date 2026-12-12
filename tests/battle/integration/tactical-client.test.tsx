@@ -116,6 +116,14 @@ function tile(x: number, y: number) {
     `button[aria-label^="Tile ${x + 1}, ${y + 1}:"]`,
   )!;
 }
+function clickTile(column: number, row: number, detail: number) {
+  tile(column, row).dispatchEvent(
+    new browser.MouseEvent("click", {
+      bubbles: true,
+      detail,
+    }) as unknown as MouseEvent,
+  );
+}
 async function mount(enemyTile = { x: 4, y: 4 }) {
   const hero = new Character(
     "hero",
@@ -235,6 +243,45 @@ test("rectangular accessible board plans movement without spending, commits exac
   expect(session.pending).toBe(false);
 });
 
+test("double-click commits one move only for the same reachable destination", async () => {
+  await mount();
+  await act(async () => clickTile(1, 3, 1));
+  await act(async () => clickTile(1, 3, 2));
+  expect(session.tactical?.canMove).toBe(false);
+  await act(async () => clickTile(1, 5, 1));
+  await act(async () => clickTile(2, 5, 2));
+  expect(session.tactical?.canMove).toBe(true);
+  expect(mutations()).toHaveLength(0);
+  await act(async () => {
+    clickTile(0, 4, 1);
+    clickTile(0, 4, 2);
+    clickTile(0, 4, 3);
+  });
+  expect(mutations()).toHaveLength(1);
+  expect(mutations()[0]).toMatchObject({
+    type: "move",
+    data: { destination: { x: 0, y: 4 } },
+  });
+  await acceptLast();
+  expect(bm.grid?.positions.hero).toEqual({ x: 0, y: 4 });
+  expect(session.tactical?.remaining).toBe(2);
+});
+
+test("keyboard selection, cancelled plans and double-clicked spell targets never spend movement", async () => {
+  await mount();
+  await act(async () => clickTile(1, 5, 0));
+  await act(async () => clickTile(1, 5, 0));
+  await act(async () => clickTile(1, 5, 1));
+  await act(async () => session.cancelSpell());
+  await act(async () => clickTile(1, 5, 2));
+  await act(async () => session.getTargets("fireball"));
+  await act(async () => clickTile(4, 4, 1));
+  await act(async () => clickTile(4, 4, 2));
+  expect(session.canCast).toBe(true);
+  expect(session.chosenTargets).toEqual(["enemy"]);
+  expect(mutations()).toHaveLength(0);
+});
+
 test("empty tile area aim and entity selection share server recipients; casting remains explicit", async () => {
   await mount();
   const rng = SuperJSON.stringify(bm.rng.state!());
@@ -263,6 +310,64 @@ test("empty tile area aim and entity selection share server recipients; casting 
   const count = mutations().length;
   await act(async () => session.tactical?.endTurn());
   expect(mutations()).toHaveLength(count);
+});
+
+test("an ally can stand on a legal area center without being an enemy target", async () => {
+  await mount({ x: 3, y: 4 });
+  await act(async () => session.getTargets("charred-chains"));
+  expect(tile(2, 4).dataset.anchor).toBe("true");
+  expect(session.validTargets).toEqual(["enemy"]);
+  await act(async () => tile(2, 4).click());
+  expect(session.chosenTargets).toEqual(["enemy"]);
+  expect(session.tactical?.selection).toEqual({
+    aim: "tile",
+    tile: { x: 2, y: 4 },
+  });
+  await act(async () => session.tactical?.selectActor("enemy"));
+  expect(session.tactical?.selection).toEqual({
+    aim: "tile",
+    tile: { x: 3, y: 4 },
+  });
+  expect(mutations()).toHaveLength(0);
+});
+
+test("a target at the edge of an area uses a legal center inside cast range", async () => {
+  await mount({ x: 5, y: 4 });
+  await act(async () => session.getTargets("charred-chains"));
+  expect(tile(5, 4).dataset.anchor).toBe("false");
+  expect(tile(4, 4).dataset.anchor).toBe("true");
+  expect(session.validTargets).toEqual(["enemy"]);
+  await act(async () => tile(5, 4).click());
+  expect(session.tactical?.selection).toEqual({
+    aim: "tile",
+    tile: { x: 4, y: 4 },
+  });
+  expect(session.chosenTargets).toEqual(["enemy"]);
+  expect(session.canCast).toBe(true);
+  expect(mutations()).toHaveLength(0);
+  await act(async () => session.castSpell());
+  await acceptLast();
+  expect(mutations()).toHaveLength(1);
+  expect(bm.getEntityById("enemy")!.health).toBeLessThan(1000);
+});
+
+test("empty or distant aims clear the prepared hit without hiding legal targets", async () => {
+  await mount();
+  await act(async () => session.getTargets("fireball"));
+  await act(async () => tile(4, 4).click());
+  expect(session.canCast).toBe(true);
+  expect(tile(4, 4).dataset.affected).toBe("true");
+  await act(async () => tile(3, 4).click());
+  expect(session.canCast).toBe(false);
+  expect(session.chosenTargets).toEqual([]);
+  expect(tile(3, 4).dataset.affected).toBe("false");
+  expect(tile(4, 4).dataset.affected).toBe("false");
+  expect(container.textContent).toContain("No eligible target there");
+  await act(async () => tile(5, 4).click());
+  expect(container.textContent).toContain("Outside spell reach");
+  expect(tile(4, 4).dataset.anchor).toBe("true");
+  expect(session.canCast).toBe(false);
+  expect(mutations()).toHaveLength(0);
 });
 
 test("cardinal aim, random global previews and keyboard navigation never submit a command", async () => {
@@ -305,6 +410,8 @@ test("directional targeting selects distant recipients and empty footprint tiles
   await mount({ x: 3, y: 4 });
   await act(async () => session.getTargets("precise-thrust"));
   expect(session.validTargets).toContain("enemy");
+  expect(tile(2, 4).dataset.anchor).toBe("true");
+  expect(tile(3, 4).dataset.anchor).toBe("true");
   await act(async () => tile(2, 4).click());
   expect(session.chosenTargets).toEqual(["enemy"]);
   await act(async () => session.setChosenTargets(["enemy"]));
@@ -338,6 +445,10 @@ test("an out-of-range Final Verdict shows reach and a confirmed move into castin
   expect(tile(1, 5).dataset.spellRange).toBe("true");
   expect(tile(2, 5).dataset.castPosition).toBe("true");
   expect(tile(3, 4).dataset.castPosition).toBe("false");
+  expect(
+    container.querySelector('.tactical-spell-guidance [data-kind="aim"]'),
+  ).toBeNull();
+  expect(container.textContent).toContain("Reach · 1 tile");
   expect(session.canCast).toBe(false);
   expect(mutations()).toHaveLength(0);
 

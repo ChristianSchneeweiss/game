@@ -37,10 +37,7 @@ export function buildThreatPreview(
         (current?.cooldowns.get(spell.config.id) ?? spell.currentCooldown) > 0
       )
         continue;
-      const targeting =
-        spell.config.type === "basic-attack"
-          ? (entity.weaponAttackProfile?.targeting ?? spell.config.targeting)
-          : spell.config.targeting;
+      const targeting = spell.config.targeting;
       if (targeting) spells.push(targeting);
     }
   }

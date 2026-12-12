@@ -18,6 +18,7 @@ import {
   soundRegions,
 } from "../../apps/client/src/routes/battle/-presentation/combat-sounds";
 import { buildTimeline } from "../../apps/client/src/routes/battle/-presentation/timeline";
+import { buildActionHistory } from "../../apps/client/src/routes/battle/-presentation/action-history";
 import { impactFraction } from "../../apps/client/src/routes/battle/-presentation/visual-manifest";
 import { meleeSweep } from "../../apps/client/src/routes/battle/-presentation/spell-geometry";
 
@@ -123,6 +124,39 @@ test("legacy overkill shows actual lost health and misses never kick the camera"
     expect(still.magnification).toBe(1);
     expect(Math.abs(still.offsetX) + Math.abs(still.offsetZ)).toBe(0);
   }
+});
+
+test("a recorded zero hit shows 0 damage for one frame without a hit reaction or a false zero on healing", () => {
+  const frames = buildTimeline(participants, [
+    {
+      round: 0,
+      event: {
+        eventType: "SPELL_CAST",
+        data: {
+          version: 2,
+          spellId,
+          roll: 4,
+          isCrit: false,
+          damageApplied: new Map([[enemy.id, 0]]),
+          healingApplied: new Map([[hero.id, 0]]),
+          impacts: [enemy.id, hero.id].map((targetId) => ({
+            targetId,
+            healthChange: 0,
+            isCrit: false,
+            cause: { kind: "spell", id: spellId, sourceId: hero.id },
+          })),
+        },
+      },
+    },
+    cast,
+  ]);
+  expect(frames[1].stats.get(enemy.id)?.zeroDamage).toBe(true);
+  expect(frames[1].stats.get(hero.id)?.zeroDamage).toBeUndefined();
+  expect(frames[2].stats.get(enemy.id)?.zeroDamage).toBeUndefined();
+  expect(combatImpact(frames[0], frames[1]).targets.size).toBe(0);
+  const history = buildActionHistory(frames, participants, new Map());
+  expect(history[0].results[0]).toContain("0 damage");
+  expect(history[0].results[1]).not.toContain("0 damage");
 });
 
 test("the strike lands at the baked pose and both models return to their bases", () => {

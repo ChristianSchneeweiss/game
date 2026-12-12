@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ActorPortrait } from "@/components/game-art";
+import { targetingLabel } from "@/features/library/library-format";
 import { useId, useRef } from "react";
 import type { Entity } from "@loot-game/game/entity-types";
 import type { GridState, Tile } from "@loot-game/game/tactical/types";
@@ -29,19 +30,13 @@ export function TacticalBoard({
     tactical?.reachable.map((entry) => tileKey(entry.tile)),
   );
   const origin = grid.positions[grid.activation?.entityId ?? ""];
-  const anchors = new Set(
-    tactical?.legal.flatMap((selection) => {
-      const tile = selectionTile(selection, origin);
-      return tile ? [tileKey(tile)] : [];
-    }),
-  );
+  const anchors = tactical?.spellGuidance?.aims;
   const spellRange = new Set(tactical?.spellGuidance?.range.map(tileKey));
   const castPositions = new Set(
     tactical?.spellGuidance?.castPositions.map(tileKey),
   );
-  const affected = new Set(
-    (tactical?.preview?.tiles ?? footprint)?.map(tileKey),
-  );
+  const preview = tactical?.preview?.legal ? tactical.preview.tiles : undefined;
+  const affected = new Set((preview ?? footprint)?.map(tileKey));
   const path = new Set(tactical?.path.map(tileKey));
   const blocked = new Set(grid.battlefield.blocked.map(tileKey));
   const threatMoves = new Set(tactical?.threat?.movement.map(tileKey));
@@ -58,7 +53,6 @@ export function TacticalBoard({
   );
   const selectedTile =
     selectionTile(tactical?.selection, origin) ?? tactical?.destination;
-  const select = (tile: Tile) => tactical?.selectTile(tile);
   return (
     <section className="tactical-board-panel" aria-label="Tactical battlefield">
       <div className="tactical-board-heading">
@@ -104,8 +98,8 @@ export function TacticalBoard({
         {tactical?.targeting
           ? describeTargeting(tactical.targeting)
           : "Orthogonal movement · one step per tile"}
-        . Attacks pass through obstacles. Move with the arrow keys and press
-        Enter, or tap a tile to select it.
+        . Attacks pass through obstacles. Use the arrow keys and Enter to select
+        a tile, or double-click or double-tap a destination to move.
       </p>
       <div className="tactical-board-scroll">
         <div
@@ -133,7 +127,7 @@ export function TacticalBoard({
                     ? "reachable"
                     : "",
                   spellRange.has(key) ? "within spell reach" : "",
-                  anchors.has(key) ? "legal aim" : "",
+                  anchors?.has(key) ? "legal aim" : "",
                   castPositions.has(key)
                     ? "move here to bring a target into range"
                     : "",
@@ -154,7 +148,7 @@ export function TacticalBoard({
                       data-reachable={
                         !session?.activeSpell && reachable.has(key)
                       }
-                      data-anchor={anchors.has(key)}
+                      data-anchor={anchors?.has(key) ?? false}
                       data-spell-range={spellRange.has(key)}
                       data-cast-position={castPositions.has(key)}
                       data-affected={affected.has(key)}
@@ -169,10 +163,8 @@ export function TacticalBoard({
                       aria-label={`Tile ${x + 1}, ${y + 1}${occupant ? `: ${occupant.name}` : ": empty"}${status.length ? `; ${status.join(", ")}` : ""}`}
                       aria-pressed={selected}
                       aria-disabled={!session?.canChoose}
-                      onClick={() =>
-                        occupant && session?.activeSpell
-                          ? tactical?.selectActor(occupant.id)
-                          : select(tile)
+                      onClick={(event) =>
+                        tactical?.selectTile(tile, event.nativeEvent)
                       }
                       onKeyDown={(event) => {
                         const offsets: Record<string, Tile> = {
@@ -251,25 +243,69 @@ export function SpellGuidanceLegend({
 }: {
   tactical?: BattleSession["tactical"];
 }) {
-  if (!tactical?.spellGuidance) return null;
+  if (!tactical?.spellGuidance || !tactical.targeting) return null;
+  const { targeting, spellGuidance, preview } = tactical;
+  const automatic = targeting.aim === "global" || targeting.aim === "caster";
   return (
     <div className="tactical-spell-guidance" aria-label="Spell tile colors">
       <span>
-        <i data-kind="range" aria-hidden="true" />
-        Spell reach
+        <i
+          data-kind={automatic && preview?.legal ? "area" : "range"}
+          aria-hidden="true"
+        />
+        {targeting.aim === "tile"
+          ? `Reach · ${targetingLabel(targeting)}`
+          : targeting.aim === "direction"
+            ? "Directional reach"
+            : describeTargeting(targeting)}
       </span>
-      <span>
-        <i data-kind="aim" aria-hidden="true" />
-        Valid aim · select to prepare
-      </span>
-      {tactical.spellGuidance.castPositions.length > 0 && (
+      {spellGuidance.aims.size > 0 && (
+        <span>
+          <i data-kind="aim" aria-hidden="true" />
+          Valid aim
+        </span>
+      )}
+      {!automatic && preview?.legal && (
+        <span>
+          <i data-kind="area" aria-hidden="true" />
+          Selected area
+        </span>
+      )}
+      {spellGuidance.castPositions.length > 0 && (
         <span>
           <i data-kind="move" aria-hidden="true" />
-          Move into range · select to plan
+          Move into range
         </span>
       )}
     </div>
   );
+}
+
+function planStatus(session: BattleSession) {
+  const tactical = session.tactical;
+  if (!tactical) return;
+  if (session.pending) return "Awaiting the committed battlefield…";
+  if (!session.canChoose) return;
+  if (tactical.destination) {
+    if (!tactical.canMove) return "That destination is unavailable.";
+    const { x, y } = tactical.destination;
+    const steps = tactical.path.length;
+    return `Destination ${x + 1}, ${y + 1} costs ${steps} ${steps === 1 ? "step" : "steps"}. Double-click the tile or press Move.`;
+  }
+  if (!session.activeSpell)
+    return "Select a tile to preview the path. Double-click or double-tap to move.";
+  if (tactical.preview?.legal) return "Aim prepared. Cast to commit.";
+  if (!tactical.legal.length)
+    return tactical.spellGuidance?.castPositions.length
+      ? "No target is in range. Select a blue outlined tile to plan a move into casting range."
+      : "No target is in range, and none can be reached with your remaining movement this turn.";
+  if (tactical.preview)
+    return tactical.preview.tiles.length
+      ? "No eligible target there. Choose a green tile."
+      : "Outside spell reach. Choose a green tile.";
+  return tactical.targeting?.aim === "direction"
+    ? "Choose a green tile or direction to prepare your cast."
+    : "Choose a green tile to prepare your cast.";
 }
 
 export function TacticalActions({ session }: { session: BattleSession }) {
@@ -329,21 +365,7 @@ export function TacticalActions({ session }: { session: BattleSession }) {
         </Button>
       </div>
       <p className="tactical-plan-status" role="status">
-        {session.pending
-          ? "Awaiting the committed battlefield…"
-          : tactical.destination
-            ? tactical.canMove
-              ? `Planned destination ${tactical.destination.x + 1}, ${tactical.destination.y + 1}. Confirm Move to spend ${tactical.path.length} steps.`
-              : "That destination is unavailable."
-            : session.activeSpell
-              ? tactical.preview?.legal
-                ? "Aim prepared. Cast to commit."
-                : tactical.legal.length === 0 && tactical.spellGuidance
-                  ? tactical.spellGuidance.castPositions.length > 0
-                    ? "No target is in range. Select a blue outlined tile to plan a move into casting range."
-                    : "No target is in range, and none can be reached with your remaining movement this turn."
-                  : "Choose a green tile or direction to prepare your cast."
-              : "Select a reachable tile to preview a path."}
+        {planStatus(session)}
       </p>
     </div>
   );

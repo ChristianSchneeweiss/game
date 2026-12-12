@@ -15,6 +15,7 @@
 }
 .battle-asset-notice {
   position: absolute;
+  pointer-events: none;
   left: 20px;
   bottom: 64px;
   font-size: 11px;
@@ -216,6 +217,9 @@
 .battle-label-layer {
   position: absolute;
   inset: 0;
+}
+.battle-canvas-wrap canvas {
+  touch-action: manipulation;
 }
 .battle-label-layer {
   pointer-events: none;

@@ -174,6 +174,11 @@ function EntityCard({ entity, view }: { entity: Entity; view: Params }) {
                     Critical
                   </RpgBadge>
                 )}
+                {currentStats?.zeroDamage && (
+                  <RpgBadge className="border-[#8a7753]/40 bg-[#251f18]/92 text-[#e6d9bc]">
+                    0 damage
+                  </RpgBadge>
+                )}
                 {currentStats.roll !== undefined && (
                   <RpgBadge className="border-[#8a7753]/40 bg-[#251f18]/92 text-[#e6d9bc]">
                     Roll {currentStats.roll}
