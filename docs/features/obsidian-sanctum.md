@@ -1,7 +1,7 @@
 # Obsidian Sanctum UI
 
 Implementation of [issue #5](https://github.com/ChristianSchneeweiss/game/issues/5).
-The A prototype at `62c41485671192e16737678f1244e415d585886a` is the art-direction reference.
+The A prototype at `62c41485671192e16737678f1244e415d585886a` documents the original migration. See [the current design](../../DESIGN.md) for the title scene, world map, models and campaign interface.
 Production components use live route data; prototype data and its review switcher stay in development.
 
 ## Migration inventory
@@ -30,7 +30,7 @@ Production components use live route data; prototype data and its review switche
 - `Button` supplies primary, secondary, outline, ghost, destructive and link variants, icon sizing, native disabled behavior and `pending`. Older `relic`, `ghostRelic` and `spell` names map to these same rules for compatibility. Actions supplied as links retain their real destinations.
 - `RpgPanel`, `RpgInset`, `RpgHero`, `RpgSectionHeading`, `RpgStatTile`, `RpgMeter` and `RpgEmptyState` supply shared game presentation. Meters retain numeric text and labeled ARIA values; affinities retain their own semantic colors.
 - Input, native Select, Status and Feedback provide field, validation and announced state presentation. Radix manages Tabs, Dialog, AlertDialog, menu, hover/tooltip and Sheet behavior. Character tabs support arrow keys and connect the selected tab to its panel.
-- The application uses the [shadcn Radix Sidebar](https://ui.shadcn.com/docs/components/radix/sidebar), including its collapsible desktop rail and mobile Sheet. Its source is application-owned and styled by `header.css`. The mobile drawer restores focus to the toolbar toggle. The shortcut ignores typing in form fields. Upstream Sidebar, Sheet, Tooltip, Separator and mobile-hook source retain the MIT notice in `src/components/ui/SHADCN_LICENSE`.
+- A labeled rail replaces the toolbar on screens at least 1024px wide and 620px tall. The crest returns home. `header.css` sets `--game-rail` and `--game-bar` so the map and live battle can fit the available space. The navigation drawer uses the shared Sheet and restores focus to its toggle. The shortcut ignores typing in form fields. The upstream Sidebar, Sheet, Tooltip, Separator and mobile hook retain the MIT notice in `src/components/ui/SHADCN_LICENSE`.
 - Domain/query/session decisions remain in their existing routes and features. Shared components receive values, capabilities and callbacks. Battle targeting, actor inspection, Cast, movement, readiness, consent and replay rules use the existing hooks and server contracts.
 
 The sanctuary illustration is a decorative copy of the existing prototype asset (`public/art/fantasy-ui-prototype/hollow-sanctuary.png` → `public/art/sanctuary.png`). Its original prompt/provenance remains in the prototype README. It is not a dungeon definition or a source of reward promises.
@@ -43,11 +43,13 @@ Run `bun run dev:sanctum`, then open:
 - `http://127.0.0.1:3015/dev/sanctum.html?view=components` — actual shared components, including pending/disabled/selected controls, validation, meters, dialogs, confirmation, menus, loading and empty states.
 - `http://127.0.0.1:3015/dev/sanctum.html?account=guest#/dungeons/company/company` — host/guest affordances.
 - `http://127.0.0.1:3015/dev/sanctum.html?state=long#/characters/hero` — long names.
+- `http://127.0.0.1:3015/dev/sanctum.html?state=solo#/characters` — one hero in the hall with all nine equipment links.
+- `http://127.0.0.1:3015/dev/sanctum.html?state=branching#/dungeons/run` — a repeatable fork for testing the route map and path previews.
 - `http://127.0.0.1:3015/dev/sanctum.html?state=collection#/spells` — 14 unique spells, 20 owned spell copies and seven copies of a passive skill.
 - `http://127.0.0.1:3015/dev/sanctum.html?state=collection#/items` — eight equipment copies, including three equipped copies across two characters.
 - `http://127.0.0.1:3015/dev/sanctum.html?state=battle-mobile#/battle/live` — five spells, long party names, and two Moss-Covered Golems for responsive battle checks.
 
-Fixture account options: `owner`, `guest`, `signed-out`. State options: `populated`, `empty`, `loading`, `error`, `mutation-error`, `long`, `collection`, `reconnecting`, `closed`, `completed`, `abandoned`.
+Fixture accounts include `owner`, `guest` and `signed-out`. Available states include `populated`, `empty`, `loading`, `error`, `mutation-error`, `long`, `solo`, `collection`, `equipment`, `items`, `consumables`, `branching`, `battle-mobile`, `reconnecting`, `closed`, `completed` and `abandoned`.
 Query options precede the hash; real route search parameters follow it (`#/library?q=fire`). Browser back/forward still uses the real router.
 
 Only Vite **serve** with explicit **sanctum** mode substitutes Clerk and tRPC at their existing boundaries. Production builds cannot enable those aliases. Fixture data uses actual characters, spells, equipment and dungeon definitions. A local WebSocket boundary drives the real battle session hooks and battle manager; replay uses the existing `forest-showcase.json` recording. Neither boundary contacts an account, database or live server. It is behavioral and visual evidence for the UI, not an end-to-end authentication/network test.
@@ -58,11 +60,11 @@ With `bun run dev:client`, `bun run dev:sanctum`, and `bun run dev:fantasy-ui` r
 
 ## Character screens
 
-The roster uses compact cards with spell artwork, health/mana, core attributes, and unspent points. Name search filters the current collection; creation clears the filter so the new adventurer is visible. Both hover and keyboard focus prefetch character data.
+The roster frames the selected character in the hall, with nine equipment links, current resources, attributes, spells and unspent points. Search appears above four characters. Creating an adventurer clears the filter and selects the new hero. The `hero` search parameter preserves the selection when returning from the build screen. Keyboard focus prefetches character data.
 
-The detail screen keeps a lazy-loaded, rotatable character model and current resources beside the Stats, Spells, and Equipment workspace. It reuses the existing equipment preview and its WebGL fallback. Attribute allocation can be reset before saving, and queued points survive tab changes. Successful build changes refresh the character, roster, and owned collections; renaming refreshes both character views. Available passive descriptions come from the game definitions.
+The build screen supports direct links to Stats, Spells, Equipment and the owner's Commander settings. Equipment accepts a `slot` search parameter and uses the same rotatable preview as the hall. Attribute allocation can be reset before saving, and queued points survive tab changes. Successful build changes refresh the character, roster and owned collections. Renaming refreshes both character views. Available passive descriptions come from the game definitions.
 
-Character-specific presentation lives under `routes/characters/-components` with scoped rules in `routes/characters/characters.css`. The visual checks cover 320, 390, 768, 1440, and 2560px; interaction checks cover search/create, rename, pending guards, queued/reset/applied points, keyboard tabs, spell/passive/equipment equip and unequip, long names, empty state, and mutation errors. The character redesign captures are in `/tmp/character-redesign`.
+Character presentation lives under `routes/characters/-components` with rules in `routes/characters/hall.css` and `routes/characters/characters.css`. The browser script exercises recruitment, equipment and spell links, returning to the selected hero, renaming, stat allocation, keyboard tabs, equipment changes and recovery states.
 
 ## Validation
 

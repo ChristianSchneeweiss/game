@@ -14,6 +14,7 @@ import {
   dressMiniature,
 } from "../../apps/client/src/routes/battle/-presentation/miniature-appearance";
 import { heroAppearanceFor } from "../../apps/client/src/routes/battle/-presentation/hero-equipment";
+import { miniatures } from "../../apps/client/src/routes/battle/-presentation/visual-manifest";
 
 const load = () =>
   loadModelGeometry(
@@ -31,6 +32,88 @@ const meshes = (root: Object3D) => {
   });
   return result;
 };
+
+test("the playable hero walks with equipped gear and carries every battle clip", async () => {
+  const { url, clips } = miniatures.party;
+  const asset = await loadModelGeometry(
+    readFileSync(new URL(`../../apps/client/public${url}`, import.meta.url)),
+  );
+  const root = clone(asset.scene);
+  const mixer = new AnimationMixer(root);
+  const sword = root.getObjectByName("1H_Sword")!;
+  const socket = root.getObjectByName("handslotr")!;
+  const shin = root.getObjectByName("shinRight")!;
+  const equip = (itemType: string) =>
+    dressMiniature(
+      root,
+      heroAppearanceFor({ equipped: { WEAPON: { itemType } } }, "amber"),
+    );
+  const removeSword = equip("iron-sword");
+  expect(sword.visible).toBe(true);
+  expect(sword.parent).toBe(socket);
+  removeSword();
+  const removeStaff = equip("oakwarden-staff");
+  const staff = root.getObjectByName("Equipped_Oakwarden_Staff")!;
+  expect(staff.parent).toBe(socket);
+  expect(sword.visible).toBe(false);
+  expect(clips.walk).toBeDefined();
+  for (const name of Object.values(clips)) {
+    const clip = asset.animations.find((entry) => entry.name === name)!;
+    expect(clip.duration).toBeGreaterThan(0);
+    mixer.clipAction(clip).play();
+    mixer.setTime(0);
+    const rest = shin.quaternion.clone();
+    mixer.setTime(clip.duration * 0.75);
+    if (name === clips.walk)
+      expect(shin.quaternion.angleTo(rest)).toBeGreaterThan(0.5);
+    expect(
+      staff
+        .getWorldPosition(new Vector3())
+        .distanceTo(sword.getWorldPosition(new Vector3())),
+    ).toBeLessThan(0.00001);
+    mixer.stopAllAction();
+  }
+  mixer.uncacheRoot(root);
+  removeStaff();
+  expect(root.getObjectByName("Equipped_Oakwarden_Staff")).toBeUndefined();
+  expect(sword.visible).toBe(asset.scene.getObjectByName("1H_Sword")!.visible);
+});
+
+test("the playable hero swaps its iron sword for distinct named blades", async () => {
+  const asset = await loadModelGeometry(
+    readFileSync(
+      new URL(
+        `../../apps/client/public${miniatures.party.url}`,
+        import.meta.url,
+      ),
+    ),
+  );
+  const root = clone(asset.scene);
+  const sword = root.getObjectByName("1H_Sword")!;
+  const profiles = new Set<string>();
+  const blades = [
+    "ashen-falchion",
+    "stormfang-blade",
+    "sunforged-greatsword",
+    "kingsfall-edge",
+  ];
+  for (const itemType of blades) {
+    const remove = dressMiniature(
+      root,
+      heroAppearanceFor({ equipped: { WEAPON: { itemType } } }, "amber"),
+    );
+    const equipped = root.getObjectByName(`Equipped_${itemType}`)!;
+    expect(sword.visible).toBe(false);
+    expect(equipped.parent).toBe(sword.parent);
+    const blade = meshes(equipped).find(
+      (mesh) => mesh.geometry.type === "ExtrudeGeometry",
+    )!;
+    profiles.add(blade.geometry.getAttribute("position").array.join(","));
+    remove();
+    expect(root.getObjectByName(`Equipped_${itemType}`)).toBeUndefined();
+  }
+  expect(profiles.size).toBe(blades.length);
+});
 
 test("equipment appearance uses the entity snapshot, remains stable between renders, and handles empty or old builds", () => {
   const party = [

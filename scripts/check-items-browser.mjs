@@ -25,9 +25,7 @@ async function open(state = "items", route = "/items") {
   });
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${base}?state=${state}#${route}`);
-  await page
-    .getByRole("heading", { name: "The inventory", exact: true })
-    .waitFor();
+  await page.getByRole("heading", { name: "Inventory", exact: true }).waitFor();
   return page;
 }
 async function noOverflow(page, label) {
@@ -158,8 +156,17 @@ try {
     "Tier B",
   );
   assert(!(await libraryDetails.innerText()).includes("Might"));
-  await page.locator(".library-advanced > summary").click();
-  await page.getByLabel("Minimum Might", { exact: true }).fill("0");
+  assert.equal(
+    await page.getByLabel("Minimum Might", { exact: true }).count(),
+    0,
+  );
+  const categories = page.getByRole("navigation", {
+    name: "Library categories",
+  });
+  await categories.getByRole("button", { name: /^Equipment/ }).click();
+  await page.getByRole("button", { name: "More options" }).click();
+  const minimum = page.getByLabel("Minimum Might", { exact: true });
+  await minimum.fill("0");
   await page
     .getByRole("button", { name: "Test Material", exact: true })
     .waitFor({ state: "hidden" });
@@ -169,12 +176,16 @@ try {
       .count(),
     0,
   );
+  await minimum.fill("999999");
+  await page.getByRole("heading", { name: "No matching entries" }).waitFor();
   await page.getByRole("button", { name: "Clear range", exact: true }).click();
+  await libraryDetails.getByRole("heading").first().waitFor();
+  await categories.getByRole("button", { name: /^Items/ }).click();
   await page
     .getByRole("button", { name: "Test Material", exact: true })
     .waitFor();
   check(
-    "inventory links to canonical Library details; numeric Might bounds exclude unassessed item kinds",
+    "inventory links to canonical Library details and Might filters apply only to assessed categories",
   );
 
   await page.getByRole("link", { name: /^\d+ Loot$/ }).click();

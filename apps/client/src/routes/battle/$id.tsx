@@ -86,11 +86,14 @@ function LiveBattle({ id }: { id: string }) {
         </div>
       )}
       {!threeD && (
-        <div
-          className="flex flex-wrap items-center justify-end gap-2 px-6 py-3"
-          aria-label="Battle presentation"
-        >
+        <div className="cards-toolbar" aria-label="Battle presentation">
+          <h1>Tactical cards</h1>
           <BattleAiControls session={session} />
+          {session.tactical && !session.playback.caughtUp && (
+            <button className="rpg-badge" onClick={session.playback.skip}>
+              Skip visuals
+            </button>
+          )}
           <button
             className="rpg-badge"
             aria-pressed={!threeD}
@@ -149,7 +152,10 @@ function LiveBattle({ id }: { id: string }) {
       ) : (
         <>
           {session.tactical && (
-            <div className="battle-3d" aria-label="Tactical Cards controls">
+            <div
+              className="battle-3d tactical-cards"
+              aria-label="Tactical Cards controls"
+            >
               {session.playback.grid && (
                 <TacticalBoard
                   grid={session.playback.grid}
@@ -159,6 +165,7 @@ function LiveBattle({ id }: { id: string }) {
                 />
               )}
               <BattleCommandPanel
+                compact
                 session={session}
                 stats={session.playback.stats}
                 status={
@@ -178,12 +185,6 @@ function LiveBattle({ id }: { id: string }) {
                   )
                   .join(", ")}
               />
-              <button
-                onClick={session.playback.skip}
-                disabled={session.playback.caughtUp}
-              >
-                Skip visuals
-              </button>
             </div>
           )}
           {!session.tactical && (

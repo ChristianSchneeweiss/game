@@ -1,30 +1,18 @@
 import type { ReactNode } from "react";
-import { BookOpen } from "lucide-react";
 import "@/styles/collections.css";
 
 export function CollectionHeader({
-  eyebrow,
   title,
-  description,
   summary,
   actions,
 }: {
-  eyebrow: string;
   title: string;
-  description: string;
   summary: { label: string; value: ReactNode }[];
   actions?: ReactNode;
 }) {
   return (
     <header className="collection-header">
-      <div>
-        <p className="rpg-title collection-eyebrow">
-          <BookOpen size={16} />
-          {eyebrow}
-        </p>
-        <h1 className="rpg-heading">{title}</h1>
-        <p className="rpg-copy">{description}</p>
-      </div>
+      <h1 className="rpg-heading">{title}</h1>
       <div className="collection-header-aside">
         <dl className="collection-totals">
           {summary.map(({ label, value }) => (

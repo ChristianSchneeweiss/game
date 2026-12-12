@@ -1,9 +1,24 @@
-import { CryptArena } from "./crypt-arena";
-import { AshenArena } from "./ashen-arena";
-import { StormArena } from "./storm-arena";
-import { TidesArena } from "./tides-arena";
-import { ForestArena } from "./forest-arena";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import {
+  AdditiveBlending,
+  Color,
+  InstancedMesh,
+  Object3D,
+  Points,
+} from "three";
+import { ArenaFrame } from "./arena-frame";
+import { arenaPalette } from "./arena-palette";
+import { useArenaStone } from "./arena-stone";
+import { useArcaneLight } from "./arcane-light";
 import type { EncounterPresentation } from "./encounter-presentation";
+import { TILE_SIZE } from "./tactical-presentation";
+
+const columns = 10;
+const rows = 4;
+const tileWidth = 2.24;
+const halfWidth = (columns * tileWidth) / 2;
+const halfHeight = (rows * TILE_SIZE) / 2;
 
 export function BattleEnvironment({
   encounter,
@@ -14,80 +29,112 @@ export function BattleEnvironment({
   reducedMotion: boolean;
   speed: number;
 }) {
-  if (encounter.id === "forest")
-    return <ForestArena reducedMotion={reducedMotion} speed={speed} />;
-  if (encounter.id === "crypt")
-    return <CryptArena reducedMotion={reducedMotion} speed={speed} />;
-  if (encounter.id === "ashen")
-    return <AshenArena reducedMotion={reducedMotion} speed={speed} />;
-  if (encounter.id === "storm")
-    return <StormArena reducedMotion={reducedMotion} speed={speed} />;
-  if (encounter.id === "tides")
-    return <TidesArena reducedMotion={reducedMotion} speed={speed} />;
+  const floor = useRef<InstancedMesh>(null);
+  const motes = useRef<Points>(null);
+  const time = useRef(0);
+  const stone = useArenaStone();
+  const { seal } = useArcaneLight();
+  const colors = arenaPalette[encounter.id];
+  const dust = useMemo(
+    () =>
+      new Float32Array(
+        Array.from({ length: 72 }, (_, index) => [
+          Math.cos(index * 2.39) * 11.8,
+          0.42 + (index % 12) * 0.336,
+          Math.sin(index * 1.76) * 1.721 - 5.62,
+        ]).flat(),
+      ),
+    [],
+  );
+  useFrame((_, delta) => {
+    if (reducedMotion || !motes.current || speed === 0) return;
+    time.current += Math.min(delta, 0.1) * speed;
+    motes.current.position.set(
+      Math.sin(time.current * 0.29) * 0.46,
+      Math.sin(time.current * 0.49) * 0.37,
+      0,
+    );
+  });
+  useLayoutEffect(() => {
+    const mesh = floor.current!;
+    const tile = new Object3D();
+    const tint = new Color();
+    for (let index = 0; index < columns * rows; index++) {
+      const column = index % columns,
+        row = Math.floor(index / columns);
+      tile.position.set(
+        (column + 0.5) * tileWidth - halfWidth,
+        -0.048,
+        (row + 0.5) * TILE_SIZE - halfHeight,
+      );
+      tile.scale.x = tileWidth / TILE_SIZE;
+      tile.rotation.y = (index % 2) * Math.PI;
+      tile.updateMatrix();
+      mesh.setMatrixAt(index, tile.matrix);
+      mesh.setColorAt(
+        index,
+        tint.set((column + row) % 2 ? colors.stone : colors.alternate),
+      );
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [colors]);
   return (
-    <>
-      <color attach="background" args={["#11191a"]} />
-      <fog attach="fog" args={["#11191a", 19, 37]} />
-      <ambientLight intensity={1.5} color="#c7d4e0" />
+    <group position={[1.4, 0, 0]}>
+      <hemisphereLight args={["#d7eaff", "#948696", 1.56]} />
       <directionalLight
-        position={[-3, 9, 8]}
-        intensity={2.7}
-        color="#ffe2b0"
+        position={[-6, 12, 7]}
+        intensity={3.1}
+        color="#ffe7bf"
         castShadow
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-12}
-        shadow-camera-right={13}
-        shadow-camera-top={8}
-        shadow-camera-bottom={-8}
+        shadow-camera-left={-15}
+        shadow-camera-right={15}
+        shadow-camera-top={10}
+        shadow-camera-bottom={-10}
         shadow-bias={-0.001}
       />
-      <directionalLight position={[4, 6, -6]} intensity={2.2} color="#8caed0" />
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, -0.18, 0]}
+      <directionalLight
+        position={[7, 6, -6]}
+        intensity={2.2}
+        color={colors.rim}
+      />
+      <ArenaFrame
+        encounter={encounter.id}
+        halfWidth={halfWidth}
+        halfHeight={halfHeight}
+      />
+      <instancedMesh
+        ref={floor}
+        args={[stone.geometry, undefined, columns * rows]}
         receiveShadow
       >
-        <planeGeometry args={[200, 200]} />
-        <meshStandardMaterial color="#141c1d" roughness={1} />
+        <meshStandardMaterial map={stone.map} roughness={0.78} />
+      </instancedMesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.071, 0]}>
+        <planeGeometry args={[9.45, 9.45]} />
+        <meshBasicMaterial
+          color={colors.light}
+          map={seal}
+          transparent
+          depthWrite={false}
+          opacity={0.21}
+          blending={AdditiveBlending}
+        />
       </mesh>
-      <mesh position={[1.4, -0.12, 0]} receiveShadow>
-        <boxGeometry args={[22.2, 0.3, 9.2]} />
-        <meshStandardMaterial color="#303a38" roughness={1} />
-      </mesh>
-      {Array.from({ length: 28 }, (_, i) => (
-        <mesh
-          key={i}
-          position={[-7.9 + (i % 7) * 3.1, 0.045, -3 + Math.floor(i / 7) * 2]}
-          receiveShadow
-        >
-          <boxGeometry args={[3.07, 0.05, 1.97]} />
-          <meshStandardMaterial
-            color={i % 3 === 0 ? "#37413d" : "#323b38"}
-            roughness={1}
-          />
-        </mesh>
-      ))}
-      {[-1, 1].flatMap((side) =>
-        [-1, 1].map((end) => (
-          <group
-            key={`${side}:${end}`}
-            position={[1.4 + side * 10.6, 0, end * 4.2]}
-          >
-            <mesh position={[0, 0.35, 0]} castShadow>
-              <boxGeometry args={[0.65, 0.7, 0.65]} />
-              <meshStandardMaterial color="#464740" />
-            </mesh>
-            <mesh position={[0, 0.92, 0]}>
-              <octahedronGeometry args={[0.18]} />
-              <meshStandardMaterial
-                color="#edba6d"
-                emissive="#db8f32"
-                emissiveIntensity={1.5}
-              />
-            </mesh>
-          </group>
-        )),
-      )}
-    </>
+      <points ref={motes}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[dust, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color={colors.light}
+          size={0.062}
+          transparent
+          opacity={0.68}
+          depthWrite={false}
+        />
+      </points>
+    </group>
   );
 }

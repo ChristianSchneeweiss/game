@@ -1,4 +1,7 @@
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { CastDemo } from "./cast-demo";
 import { SkillIcon } from "@/components/skill-icon";
+import { EquipmentPreviewBoundary } from "@/features/expedition/equipment-preview-boundary";
 import { ItemIcon } from "@/components/item-icon";
 import { libraryName } from "@loot-game/game/library/catalog";
 import type {
@@ -6,9 +9,14 @@ import type {
   LibraryReference,
 } from "@loot-game/game/library/types";
 import type { Targeting } from "@loot-game/game/tactical/types";
-import { ArrowUpRight, Skull } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { EnemyPortrait } from "@/components/game-art";
 import { targetingLabel } from "./library-format";
 import { MightBadge } from "./library-might";
+
+const EnemyPreview = lazy(
+  () => import("@/features/expedition/equipment-preview-scene"),
+);
 
 const assessmentDescriptions = {
   unrated: "No Might assessment yet; this does not mean zero power.",
@@ -30,7 +38,7 @@ export function LibraryIcon({
       {entry.category === "items" ? (
         <ItemIcon type={entry.type} />
       ) : (
-        <Skull size={size * 0.5} />
+        <EnemyPortrait type={entry.type} />
       )}
     </span>
   );
@@ -89,6 +97,10 @@ export function LibraryDetail({
   entries: LibraryEntry[];
   onInspect: (reference: LibraryReference) => void;
 }) {
+  const detail = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (detail.current) detail.current.scrollTop = 0;
+  }, [entry.category, entry.type]);
   const byKey = new Map(
     entries.map((item) => [`${item.category}:${item.type}`, item]),
   );
@@ -134,10 +146,26 @@ export function LibraryDetail({
   };
   return (
     <aside
+      ref={detail}
+      tabIndex={-1}
       className="library-detail rpg-reading-surface"
       aria-label="Entry details"
       aria-live="polite"
     >
+      <button
+        type="button"
+        className="library-return"
+        onClick={() => {
+          const selected = document.querySelector<HTMLButtonElement>(
+            ".library-list button[aria-pressed=true]",
+          );
+          selected?.focus({ preventScroll: true });
+          selected?.scrollIntoView({ block: "center" });
+        }}
+      >
+        <ArrowUp size={16} />
+        Back to list
+      </button>
       <div className="library-detail-heading">
         <LibraryIcon entry={entry} size={64} />
         <div>
@@ -155,6 +183,18 @@ export function LibraryDetail({
           <MightBadge entry={entry} />
         </div>
       </div>
+      {entry.category === "enemies" && (
+        <div className="library-creature expedition-gear-preview">
+          <EquipmentPreviewBoundary>
+            <Suspense fallback={<p role="status">Loading model…</p>}>
+              <EnemyPreview enemy={entry.type} />
+            </Suspense>
+          </EquipmentPreviewBoundary>
+        </div>
+      )}
+      {entry.category === "spells" && (
+        <CastDemo key={entry.type} entry={entry} />
+      )}
       {entry.assessmentStatus === "assessed" ||
       entry.assessmentStatus === "unrated" ? (
         <p className="library-note">

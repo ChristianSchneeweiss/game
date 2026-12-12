@@ -23,10 +23,11 @@ body:has(.battle-live-workspace) [data-game-content],
 }
 [data-live-battle]:has(.battle-live-workspace) {
   position: relative;
+  --command-width: clamp(340px, 27vw, 420px);
 }
 [data-live-battle]:has(.battle-live-workspace) [data-battle-chat] {
   position: absolute;
-  right: 370px;
+  right: calc(var(--command-width) + 32px);
   bottom: 14px;
 }
 [data-live-battle]:has(.battle-live-workspace) .battle-chat-launcher {
@@ -46,8 +47,8 @@ body:has(.battle-live-workspace) [data-game-content],
   margin-bottom: 8px;
 }
 .battle-live-workspace .battle-stage-heading h1 {
-  font-size: 23px;
-  margin-top: 3px;
+  font-size: clamp(1.3rem, 1.8vw, 1.8rem);
+  margin: 0;
   gap: 10px;
 }
 .battle-live-workspace .battle-visual-controls {
@@ -56,13 +57,13 @@ body:has(.battle-live-workspace) [data-game-content],
 .battle-live-workspace .battle-turn-order {
   flex: none;
   flex-wrap: nowrap;
-  min-height: 32px;
+  min-height: 52px;
   padding-bottom: 8px;
 }
 .battle-live-workspace .battle-composition {
   flex: 1;
   min-height: 0;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) var(--command-width);
   grid-template-rows: minmax(0, 1fr);
 }
 .battle-live-workspace .battle-field-column {
@@ -76,32 +77,32 @@ body:has(.battle-live-workspace) [data-game-content],
   min-height: 0;
   height: auto;
 }
-.battle-live-workspace .battle-spell-legend-slot {
-  flex: 0 0 40px;
-  height: 40px;
-  overflow: auto;
-  scrollbar-width: thin;
-}
-.battle-live-workspace .battle-spell-legend-slot > .tactical-spell-guidance {
+.battle-live-workspace .battle-event-caption .tactical-spell-guidance {
+  display: inline-flex;
+  justify-content: center;
   gap: 5px 14px;
-  padding: 3px 10px;
-  font-size: 10px;
+  padding: 5px 10px;
+  color: #f6ecd6;
+  background: #05101bf5;
+  font: 12px/1.2 var(--rpg-font-body);
 }
 .battle-live-workspace .battle-entity-controls {
   flex: none;
   display: flex;
   overflow-x: auto;
-  padding: 4px 6px;
+  padding: 4px 54px 4px 6px;
   gap: 4px;
 }
 .battle-live-workspace .battle-entity-controls > div {
-  flex: 1 0 96px;
-  max-width: 180px;
+  flex: 1 0 138px;
+  max-width: 216px;
   display: flex;
   align-items: stretch;
 }
 .battle-live-workspace .battle-inspect-button {
-  min-height: 40px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
 }
 .battle-live-workspace .battle-inspect-button strong {
   overflow: hidden;
@@ -111,9 +112,10 @@ body:has(.battle-live-workspace) [data-game-content],
 .battle-live-workspace
   .battle-entity-controls
   button:not(.battle-inspect-button) {
-  width: 46px;
+  width: 64px;
   flex: none;
-  font-size: 11px;
+  font-size: 13px;
+  color: var(--gold);
 }
 .battle-live-workspace .tactical-accessible-controls {
   flex: none;
@@ -122,7 +124,7 @@ body:has(.battle-live-workspace) [data-game-content],
 .battle-live-workspace .tactical-accessible-controls > summary {
   padding: 6px 0;
   min-height: 28px;
-  font-size: 10px;
+  font-size: 13px;
 }
 .battle-live-workspace .tactical-accessible-controls > .tactical-board-panel {
   position: absolute;
@@ -225,7 +227,7 @@ body:has(.battle-live-workspace) [data-game-content],
     font-size: 18px;
   }
   .battle-live-workspace .battle-visual-controls {
-    font-size: 10px;
+    font-size: 0.9rem;
     flex-wrap: wrap;
     gap: 5px;
   }
@@ -242,28 +244,17 @@ body:has(.battle-live-workspace) [data-game-content],
     flex: none;
     height: clamp(280px, 85vw, 440px);
   }
-  .battle-live-workspace .battle-spell-legend-slot {
-    flex: none;
-    height: auto;
-  }
-  .battle-live-workspace .battle-spell-legend-slot:empty {
-    display: none;
-  }
-  .battle-live-workspace .battle-scene-caption {
-    top: 8px;
-    left: 10px;
-    right: 10px;
-    font-size: 7px;
-  }
   .battle-live-workspace .battle-event-caption {
     bottom: 4px;
-    font-size: 10px;
+    left: 2%;
+    right: 2%;
+    font-size: 12px;
   }
-  .battle-live-workspace .battle-event-caption span {
+  .battle-live-workspace .battle-event-caption > span {
     padding: 2px 5px;
   }
   .battle-live-workspace .battle-entity-controls > div {
-    flex: 0 0 190px;
+    flex: 1 0 140px;
     max-width: none;
   }
   .battle-live-workspace .battle-inspect-button {
@@ -280,9 +271,46 @@ body:has(.battle-live-workspace) [data-game-content],
     padding: 14px 0;
     font-size: 12px;
   }
-  .battle-live-workspace .battle-spell-legend-slot > .tactical-spell-guidance {
+  .battle-live-workspace .battle-event-caption .tactical-spell-guidance {
     font-size: 11px;
     gap: 3px 8px;
     padding: 3px 6px;
+  }
+}
+@media (max-width: 600px) {
+  .battle-live-workspace .battle-stage-heading > div:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .battle-live-workspace .battle-visual-controls {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .battle-live-workspace .battle-visual-controls button {
+    font-size: 0.84rem;
+    padding-inline: 0.42rem;
+  }
+  .battle-live-workspace .battle-visual-controls button:last-child svg {
+    display: none;
+  }
+  .battle-live-workspace .battle-turn-order > span:first-child {
+    margin: 0;
+  }
+  .battle-live-workspace .battle-turn-order button:not(.is-active) {
+    padding: 5px;
+    font-size: 0;
+    gap: 0;
+  }
+  .battle-live-workspace .battle-entity-controls {
+    padding-right: 6px;
+  }
+  .battle-live-workspace .battle-entity-controls > div {
+    flex-basis: 102px;
+  }
+  .battle-live-workspace .battle-entity-controls > div:has(button + button) {
+    flex-basis: 164px;
   }
 }

@@ -14,8 +14,11 @@ import {
   appearanceFor,
   dressMiniature,
 } from "../../apps/client/src/routes/battle/-presentation/miniature-appearance";
-import { elementalEffectFor } from "../../apps/client/src/routes/battle/-presentation/spell-appearance";
+import { castEffectFor } from "../../apps/client/src/routes/battle/-presentation/spell-appearance";
 import { miniatureFor } from "../../apps/client/src/routes/battle/-presentation/visual-manifest";
+import { enemyMiniatures } from "../../apps/client/src/routes/battle/-presentation/enemy-miniatures";
+import { enemyModelRoster } from "../../apps/client/dev/enemy-model-roster";
+import report from "../../apps/client/public/models/enemies-v1/original-report.json";
 import { buildTimeline } from "../../apps/client/src/routes/battle/-presentation/timeline";
 import { loadModelGeometry } from "../../scripts/enemy-model-geometry";
 import { cryptOfForgottenEchoes } from "../../apps/game/src/dungeons/crypt-of-forgotten-echoes";
@@ -113,7 +116,7 @@ test("elemental effects are driven by real casts, and lifesteal healing uses a r
     for (const frame of frames) {
       const cue = frame.cue;
       if (!cue) continue;
-      const effect = elementalEffectFor(cue);
+      const effect = castEffectFor(cue);
       if (!effect) continue;
       seen.add(effect);
       expect(cue.kind).toBe("SPELL_CAST");
@@ -127,27 +130,43 @@ test("elemental effects are driven by real casts, and lifesteal healing uses a r
           event.data.healingApplied?.has(target) &&
           !event.data.damageApplied?.has(target)
         ) {
-          expect(elementalEffectFor(cue, target, event)).toBe("restore");
-          if (cue.skillType === "soulflare" || cue.skillType === "vital-strike")
+          expect(castEffectFor(cue, target, event)).toBe(
+            cue.skillType === "single-heal" ? "leaves" : "restore",
+          );
+          if (
+            cue.skillType === "soulflare" ||
+            cue.skillType === "vital-strike"
+          ) {
+            expect(cue.style).toBe(
+              cue.skillType === "vital-strike" ? "melee" : "spell",
+            );
             restorations++;
+          }
         }
       }
-      expect(
-        elementalEffectFor({ ...cue, kind: "EFFECT_TRIGGER" }),
-      ).toBeUndefined();
+      expect(castEffectFor({ ...cue, kind: "EFFECT_TRIGGER" })).toBeUndefined();
     }
   }
   expect([...seen].sort()).toEqual([
+    "bark",
     "brand",
     "chains",
     "drain",
     "fire",
+    "leaves",
     "lightning",
+    "pierce",
     "restore",
+    "roar",
+    "rupture",
+    "slash",
     "soul",
+    "splinters",
     "storm",
+    "stun",
     "tide-spear",
     "torrent",
+    "venom",
     "water",
   ]);
   expect(restorations).toBeGreaterThan(0);
@@ -160,14 +179,27 @@ const meshes = (root: Object3D) => {
   });
   return list;
 };
-for (const type of [
-  "ashen-skeleton",
-  "thundermaw",
-  "fishfolk-shaman",
-  "commander-kelvaris",
-  "emberbound-revenant",
-]) {
-  test(`${type}: cloned textures remain shared, materials stay isolated, and adornments attach to the loaded rig`, async () => {
+test("the viewer and battle roster use a distinct original export for every enemy", () => {
+  const files = enemyModelRoster.map((entry) => entry.file);
+  expect(new Set(files).size).toBe(Object.keys(enemyMiniatures).length);
+  expect(files.sort()).toEqual(report.map((item) => item.output).sort());
+  expect(new Set(report.map((item) => item.sha256)).size).toBe(files.length);
+  for (const { id, file } of enemyModelRoster) {
+    const definition = enemyMiniatures[id];
+    expect(definition.url).toBe(`/models/enemies-v1/${file}`);
+    expect(definition.clips).toMatchObject({
+      idle: "Idle",
+      walk: "Walk",
+      attack: "Attack",
+      cast: "Cast",
+      hit: "Hit",
+      death: "Death",
+    });
+  }
+});
+
+for (const type of Object.keys(enemyMiniatures)) {
+  test(`${type}: local cast and movement clips animate only the selected instance and leave shared resources intact`, async () => {
     const definition = miniatureFor({ team: "TEAM_B", type });
     const asset = await loadModelGeometry(
       readFileSync(
@@ -184,63 +216,39 @@ for (const type of [
     const root = clone(asset.scene);
     const sibling = clone(asset.scene);
     const originals = meshes(root).map((mesh) => mesh.material);
-    const count = meshes(root).length;
     const mixer = new AnimationMixer(root);
     root.scale.setScalar(definition.scale);
     root.updateMatrixWorld(true);
-    for (let cycle = 0; cycle < 3; cycle++) {
+    const pose = (model: Object3D) => {
+      model.updateMatrixWorld(true);
+      return meshes(model).map((mesh) => mesh.matrixWorld.toArray());
+    };
+    const before = pose(root);
+    const untouched = pose(sibling);
+    let sharedDisposals = 0;
+    for (const material of new Set(originals.flat())) {
+      material.addEventListener("dispose", () => sharedDisposals++);
+    }
+    for (const name of new Set(Object.values(definition.clips))) {
       mixer.stopAllAction();
-      mixer
-        .clipAction(
-          asset.animations.find((clip) => clip.name === definition.clips.idle)!,
-        )
-        .reset()
-        .play();
-      mixer.update(0);
-      root.updateMatrixWorld(true);
+      const clip = asset.animations.find(
+        (animation) => animation.name === name,
+      )!;
+      mixer.clipAction(clip).reset().play();
       const cleanup = dressMiniature(
         root,
         appearanceFor({ id: type, team: "TEAM_B", type }, []),
       );
-      expect(meshes(root)[0].material).not.toBe(originals[0]);
+      mixer.update(clip.duration * 0.37);
+      expect(pose(root)).not.toEqual(before);
+      expect(pose(sibling)).toEqual(untouched);
+      expect(meshes(root)[0].material).toBe(originals[0]);
       expect(meshes(sibling).map((mesh) => mesh.material)).toEqual(originals);
       expect((meshes(root)[0].material as MeshStandardMaterial).map).toBe(
         texture,
       );
-      const additions = meshes(root).slice(count);
-      if (type !== "ashen-skeleton") {
-        expect(additions.length).toBeGreaterThan(0);
-        expect(
-          additions.every((mesh) => mesh.parent?.parent?.type === "Bone"),
-        ).toBe(true);
-        root.updateMatrixWorld(true);
-        const before = additions.map((mesh) => mesh.matrixWorld.toArray());
-        mixer.stopAllAction();
-        mixer
-          .clipAction(
-            asset.animations.find(
-              (clip) => clip.name === definition.clips.attack,
-            )!,
-          )
-          .reset()
-          .play();
-        mixer.update(0.35);
-        root.updateMatrixWorld(true);
-        expect(additions.map((mesh) => mesh.matrixWorld.toArray())).not.toEqual(
-          before,
-        );
-      }
-      let ownDisposals = 0;
-      const owned = new Set(
-        meshes(root).flatMap((mesh) =>
-          Array.isArray(mesh.material) ? mesh.material : [mesh.material],
-        ),
-      );
-      owned.forEach((material) =>
-        material.addEventListener("dispose", () => ownDisposals++),
-      );
       cleanup();
-      expect(ownDisposals).toBe(owned.size);
+      expect(sharedDisposals).toBe(0);
       expect(textureDisposals).toBe(0);
       expect(meshes(root).map((mesh) => mesh.material)).toEqual(originals);
     }

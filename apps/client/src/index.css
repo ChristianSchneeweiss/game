@@ -1,9 +1,47 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Spectral:wght@400;500;600;700&display=swap");
+@import "@fontsource-variable/cinzel/index.css";
+@import "@fontsource/spectral/latin-400.css";
+@import "@fontsource/spectral/latin-500.css";
+@import "@fontsource/spectral/latin-600.css";
+@import "@fontsource/spectral/latin-700.css";
 @import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/primitives.css";
 @plugin 'tailwindcss-animate';
 @custom-variant dark (&:is(.dark *));
+
+.game-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("/art/portraits.webp") no-repeat;
+  background-size: 400% 400%;
+  border-radius: inherit;
+}
+.game-art[data-columns="5"] {
+  background-image: url("/art/enemies.webp");
+  background-size: 500% 400%;
+}
+.game-recovery {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--game-bar));
+  background:
+    linear-gradient(90deg, #020e18aa, transparent),
+    url("/art/camp.webp") 70% center / cover;
+  padding: var(--rpg-page-gutter);
+}
+.game-recovery section {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 3rem);
+  max-width: 32rem;
+  background: #041320e8;
+  border-block: 1px solid var(--rpg-border-bronze);
+}
+.game-recovery h1 {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.15;
+}
 
 @theme {
   --color-sidebar: var(--rpg-bg-0);
@@ -51,10 +89,28 @@
     min-height: 100vh;
     color: var(--rpg-text-main);
     font-family: var(--rpg-font-body);
-    background:
-      radial-gradient(ellipse at 85% 0%, #28312355, transparent 55%),
-      var(--rpg-bg-0);
+    background: var(--rpg-bg-0);
     text-rendering: optimizeLegibility;
+  }
+  body:has([data-game-shell]):not(:has(.title-scene))::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 0 var(--game-rail);
+    z-index: -1;
+    background:
+      linear-gradient(
+        var(--rpg-world-shade),
+        var(--game-floor-shade, #030b139c)
+      ),
+      var(--game-location, url("/art/court.webp")) center / cover;
+  }
+  body:has(.collection-header, .library-page) {
+    --game-location: url("/art/archive.webp");
+  }
+  body:has(.company-page) {
+    --game-location: url("/art/camp.webp");
+    --rpg-world-shade: #07172735;
+    --game-floor-shade: #030b1359;
   }
   h1,
   h2,
@@ -103,7 +159,7 @@
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-duration: 0s !important;
       scroll-behavior: auto !important;
     }
   }

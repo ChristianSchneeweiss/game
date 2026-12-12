@@ -1,7 +1,11 @@
 import type { GridState, Tile } from "@loot-game/game/tactical/types";
+import { useMemo } from "react";
 import { battlefieldTiles } from "@loot-game/game/tactical/queries";
 import type { BattleSession } from "../-hooks/use-battle";
 import type { EncounterId } from "./encounter-presentation";
+import { useArenaStone } from "./arena-stone";
+import { arenaPalette } from "./arena-palette";
+import { ArenaFrame } from "./arena-frame";
 import {
   TILE_SIZE,
   selectionTile,
@@ -10,47 +14,44 @@ import {
   worldToTile,
 } from "./tactical-presentation";
 
-const palette: Record<
-  EncounterId,
-  { background: string; stone: string; alternate: string; light: string }
-> = {
-  court: {
-    background: "#111916",
-    stone: "#34413b",
-    alternate: "#303b34",
-    light: "#edcb86",
-  },
-  forest: {
-    background: "#101b16",
-    stone: "#384934",
-    alternate: "#303e2b",
-    light: "#d7e4a0",
-  },
-  crypt: {
-    background: "#12151d",
-    stone: "#383b45",
-    alternate: "#30333c",
-    light: "#a9c6da",
-  },
-  ashen: {
-    background: "#211411",
-    stone: "#4d3830",
-    alternate: "#423129",
-    light: "#e99a61",
-  },
-  storm: {
-    background: "#111823",
-    stone: "#344553",
-    alternate: "#2c3b49",
-    light: "#9ad2ef",
-  },
-  tides: {
-    background: "#101d21",
-    stone: "#335451",
-    alternate: "#2e4747",
-    light: "#8ddbd0",
-  },
-};
+function AimGuide({
+  origin,
+  target,
+  grid,
+}: {
+  origin: Tile;
+  target: Tile;
+  grid: GridState;
+}) {
+  const points = useMemo(() => {
+    const start = tileToWorld(origin, grid.battlefield);
+    const end = tileToWorld(target, grid.battlefield);
+    const across = end[0] - start[0];
+    const depth = end[2] - start[2];
+    const distance = Math.hypot(across, depth);
+    const dashes = Math.ceil(distance / 0.4);
+    const positions = [];
+    for (let index = 1; index < dashes - 1; index++) {
+      for (const step of [index, index + 0.55]) {
+        const progress = step / dashes;
+        positions.push(
+          start[0] + across * progress,
+          1.22 + 0.8 * Math.sin(progress * Math.PI),
+          start[2] + depth * progress,
+        );
+      }
+    }
+    return new Float32Array(positions);
+  }, [origin, target, grid.battlefield]);
+  return (
+    <lineSegments>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[points, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial color="#ffeca1" toneMapped={false} />
+    </lineSegments>
+  );
+}
 
 /** Actual board dimensions define tiles, navigation obstacles, picking and scenery bounds. */
 export function TacticalArena({
@@ -65,8 +66,8 @@ export function TacticalArena({
   footprint?: Tile[];
 }) {
   const { width, height } = grid.battlefield;
-  const colors = palette[encounter];
-  const blocked = new Set(grid.battlefield.blocked.map(tileKey));
+  const colors = arenaPalette[encounter];
+  const stone = useArenaStone();
   const movement = new Set(
     !tactical?.targeting
       ? tactical?.reachable.map((entry) => tileKey(entry.tile))
@@ -95,12 +96,11 @@ export function TacticalArena({
     halfHeight = (height * TILE_SIZE) / 2;
   return (
     <>
-      <color attach="background" args={[colors.background]} />
-      <ambientLight intensity={1.7} color="#d6ded5" />
+      <hemisphereLight args={["#d2eeff", "#6f628b", 1.6]} />
       <directionalLight
         position={[-halfWidth, 18, halfHeight]}
-        intensity={2.7}
-        color={colors.light}
+        intensity={3.1}
+        color="#ffe7bf"
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-halfWidth - 3}
@@ -111,66 +111,70 @@ export function TacticalArena({
       />
       <directionalLight
         position={[halfWidth, 10, -halfHeight]}
-        intensity={1.8}
-        color="#86aabb"
+        intensity={2.3}
+        color={colors.rim}
       />
-      <mesh position={[0, -0.22, 0]} receiveShadow>
-        <boxGeometry
-          args={[width * TILE_SIZE + 0.6, 0.5, height * TILE_SIZE + 0.6]}
-        />
-        <meshStandardMaterial color="#252b26" roughness={1} />
-      </mesh>
+      <ArenaFrame
+        encounter={encounter}
+        battlefield={grid.battlefield}
+        halfWidth={halfWidth}
+        halfHeight={halfHeight}
+      />
+      {origin &&
+        tactical?.preview?.legal &&
+        tactical.selection?.aim === "tile" && (
+          <AimGuide
+            origin={origin}
+            target={tactical.selection.tile}
+            grid={grid}
+          />
+        )}
       {battlefieldTiles(grid).map((tile) => {
         const key = tileKey(tile),
           position = tileToWorld(tile, grid.battlefield);
         const color = area.has(key)
-          ? "#897044"
+          ? "#ffc452"
           : path.has(key)
-            ? "#558675"
+            ? "#71faff"
             : anchors.has(key)
-              ? "#56836b"
+              ? "#51dfab"
               : spellRange.has(key)
-                ? "#62553a"
+                ? "#c39754"
                 : movement.has(key)
-                  ? "#435f4d"
+                  ? "#409fae"
                   : (tile.x + tile.y) % 2
                     ? colors.stone
                     : colors.alternate;
         return (
           <group key={key} position={position}>
-            <mesh position={[0, 0.035, 0]} receiveShadow>
-              <boxGeometry
-                args={[TILE_SIZE - 0.045, 0.08, TILE_SIZE - 0.045]}
+            <mesh
+              geometry={stone.geometry}
+              position={[0, -0.04, 0]}
+              receiveShadow
+              rotation={[0, ((tile.x * 3 + tile.y) * Math.PI) / 2, 0]}
+            >
+              <meshStandardMaterial
+                map={stone.map}
+                color={color}
+                roughness={0.8}
               />
-              <meshStandardMaterial color={color} roughness={0.95} />
             </mesh>
+            {(movement.has(key) || anchors.has(key)) && (
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.081, 0]}>
+                <ringGeometry args={[0.108, 0.17, 4]} />
+                <meshBasicMaterial
+                  color={anchors.has(key) ? "#c7ffbd" : "#91e9fa"}
+                />
+              </mesh>
+            )}
             {castPositions.has(key) && (
               <mesh
                 rotation={[-Math.PI / 2, 0, Math.PI / 4]}
                 position={[0, 0.09, 0]}
               >
-                <ringGeometry
-                  args={[TILE_SIZE * 0.61, TILE_SIZE * 0.66, 4]}
-                />
+                <ringGeometry args={[TILE_SIZE * 0.61, TILE_SIZE * 0.66, 4]} />
                 <meshBasicMaterial color="#8ccfff" />
               </mesh>
-            )}
-            {blocked.has(key) && (
-              <group>
-                <mesh position={[0, 0.23, 0]} castShadow>
-                  <boxGeometry
-                    args={[TILE_SIZE * 0.65, 0.38, TILE_SIZE * 0.65]}
-                  />
-                  <meshStandardMaterial color="#716d58" roughness={1} />
-                </mesh>
-                <mesh
-                  position={[0, 0.44, 0]}
-                  rotation={[-Math.PI / 2, 0, Math.PI / 4]}
-                >
-                  <planeGeometry args={[TILE_SIZE * 0.8, 0.11]} />
-                  <meshBasicMaterial color="#d1bd80" />
-                </mesh>
-              </group>
             )}
             {(threatened.has(key) || charged.has(key)) && (
               <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.085, 0]}>
@@ -189,27 +193,6 @@ export function TacticalArena({
           </group>
         );
       })}
-      {[-1, 1].flatMap((x) =>
-        [-1, 1].map((z) => (
-          <group
-            key={`${x}:${z}`}
-            position={[x * (halfWidth + 0.15), 0, z * (halfHeight + 0.15)]}
-          >
-            <mesh position={[0, 0.35, 0]} castShadow>
-              <boxGeometry args={[0.6, 0.7, 0.6]} />
-              <meshStandardMaterial color="#62614a" />
-            </mesh>
-            <mesh position={[0, 0.88, 0]}>
-              <octahedronGeometry args={[0.18]} />
-              <meshStandardMaterial
-                color={colors.light}
-                emissive={colors.light}
-                emissiveIntensity={1.2}
-              />
-            </mesh>
-          </group>
-        )),
-      )}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0.075, 0]}

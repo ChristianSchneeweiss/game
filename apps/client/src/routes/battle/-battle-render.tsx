@@ -1,16 +1,11 @@
 import { CardSpellActions } from "./-card-spell-actions";
+import { ActorPortrait } from "@/components/game-art";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import {
-  RpgBadge,
-  RpgInset,
-  RpgMeter,
-  RpgPanel,
-  RpgSectionHeading,
-} from "@/components/rpg-ui";
+import { RpgBadge, RpgInset, RpgMeter, RpgPanel } from "@/components/rpg-ui";
 import { cn } from "@/lib/utils";
 import { useUser } from "@clerk/clerk-react";
 import type { EffectTracking } from "@loot-game/game/bm";
@@ -32,7 +27,6 @@ import {
   PersonStandingIcon,
   Shield,
   ShieldCheck,
-  SkullIcon,
   Sparkles,
   TargetIcon,
   TrendingDown,
@@ -147,7 +141,7 @@ function EntityCard({ entity, view }: { entity: Entity; view: Params }) {
     <RpgPanel
       key={entity.id}
       className={cn(
-        "p-5 transition-[border-color,box-shadow] duration-300 motion-reduce:transition-none",
+        "p-4 transition-[border-color,box-shadow] duration-300 motion-reduce:transition-none",
         statusTone,
         isChosenTarget &&
           "shadow-[0_0_0_1px_rgba(184,150,86,0.4),0_0_26px_rgba(184,150,86,0.16)]",
@@ -156,17 +150,10 @@ function EntityCard({ entity, view }: { entity: Entity; view: Params }) {
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-start gap-3">
-            <div className="rpg-icon-frame h-12 w-12 text-lg">
-              {team === "TEAM_A" ? (
-                <Shield className="h-5 w-5" />
-              ) : (
-                <SkullIcon className="h-5 w-5" />
-              )}
+            <div className="battle-card-portrait" data-team={team}>
+              <ActorPortrait actor={entity} participants={participants} />
             </div>
             <div className="min-w-0">
-              <p className="rpg-title text-[0.58rem] text-(--rpg-text-faint)">
-                {team === "TEAM_A" ? "Ally dossier" : "Enemy dossier"}
-              </p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <h3 className="rpg-heading text-xl leading-snug font-semibold">
                   {entity.name}
@@ -232,7 +219,7 @@ function EntityCard({ entity, view }: { entity: Entity; view: Params }) {
               ) : (
                 <TargetIcon className="h-4 w-4" />
               )}
-              {isChosenTarget ? "Marked" : "Target"}
+              {isChosenTarget ? "Unmark" : "Target"}
             </button>
           ) : null}
 
@@ -383,33 +370,27 @@ export const BattleRender = (view: Params) => {
   );
   return (
     <div className="battle-cards">
-      <div className="space-y-8">
-        <RpgPanel className="p-3 sm:p-6">
-          <RpgSectionHeading
-            icon={<Shield className="h-5 w-5" />}
-            eyebrow="Vanguard entries"
-            title="Allies"
-          />
-          <div className="battle-card-grid">
-            {allies.map((entity) => (
-              <EntityCard key={entity.id} entity={entity} view={view} />
-            ))}
-          </div>
-        </RpgPanel>
+      <section>
+        <h2>
+          <Shield size={22} aria-hidden="true" /> Allies
+        </h2>
+        <div className="battle-card-grid">
+          {allies.map((entity) => (
+            <EntityCard key={entity.id} entity={entity} view={view} />
+          ))}
+        </div>
+      </section>
 
-        <RpgPanel className="p-3 sm:p-6">
-          <RpgSectionHeading
-            icon={<SwordsIcon className="h-5 w-5" />}
-            eyebrow="Hostile entries"
-            title="Enemies"
-          />
-          <div className="battle-card-grid">
-            {enemies.map((entity) => (
-              <EntityCard key={entity.id} entity={entity} view={view} />
-            ))}
-          </div>
-        </RpgPanel>
-      </div>
+      <section>
+        <h2>
+          <SwordsIcon size={22} aria-hidden="true" /> Enemies
+        </h2>
+        <div className="battle-card-grid">
+          {enemies.map((entity) => (
+            <EntityCard key={entity.id} entity={entity} view={view} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

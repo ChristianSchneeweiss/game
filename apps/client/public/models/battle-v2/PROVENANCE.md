@@ -1,8 +1,14 @@
-# Battle miniatures, milestone 2
+# Battle miniatures
 
-Both assets are redistributed under their creators' CC0 1.0 dedication. Attribution is optional; the inspector credits both creators. Original license files are adjacent.
+## Shard Wayfarer
 
-| Runtime asset | Creator and original | Original download | Original SHA-256 |
+`adventurer.glb` is the current party model. Run `bun scripts/create-adventurer.ts` from the repository root to rebuild it. The model uses original geometry and articulated transforms authored in `scripts/create-adventurer.ts` and `scripts/miniature-sculpt.ts`. Its seven embedded clips cover idle, walking, melee, casting, healing, hit and death. Compatible socket and clip names let the character sheet and battles share equipment and playback. The exported file is 325,908 bytes.
+
+## Milestone 2 imports
+
+The original Knight remains for historical asset checks. The Dragon provides the fallback for recordings with unknown enemy types. The two imports are redistributed under their creators' CC0 1.0 dedication. Original license files are adjacent.
+
+| Imported asset | Creator and original | Original download | Original SHA-256 |
 | --- | --- | --- | --- |
 | `knight.glb` | Kay Lousberg / KayKit, Adventurers Character Pack 1.0, `Knight.glb` | [Pinned official source](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb) | `60428e3abc09ba83e595d256e3af8c5c976b46cdae599f0802fc82b4a3445168` |
 | `dragon.glb` | Quaternius, Ultimate Monsters (October 2022), Flying / glTF / `Dragon.gltf` | [Creator's pack page](https://quaternius.com/packs/ultimatemonsters.html), [official download file](https://drive.google.com/file/d/1-mQSm6_oGt7-EEQfNj1dFWYgPQy4AdPC/view) | `d219a29b5e928da26c24218a64284bbf999b88484a508ac6c01e0edad9f1f56c` |
@@ -21,7 +27,7 @@ bun test tests/battle/assets.test.ts
 
 The script verifies the original SHA-256 hashes before writing. It uses pinned glTF Transform 4.5.0 to retain the listed clips, remove unused accessories, resample redundant animation keys with a 0.0001 tolerance, deduplicate and prune unused data, and export self-contained GLBs. Geometry and texture precision are preserved; no browser compression decoder is required. Output hashes and exact byte counts are in [build-report.json](build-report.json).
 
-Knight retains one `1H_Sword`, `Badge_Shield`, helmet, cape and body. Offhand sword, three alternate shields and the two-handed sword are removed. These are visual defaults, not a representation of character equipment stats. The dragon represents storm hatchlings; other enemy types currently share that creature stand-in. Neither miniature implies new character classes, affinities or combat rules.
+Knight retains one `1H_Sword`, `Badge_Shield`, helmet, cape and body. Offhand sword, three alternate shields and the two-handed sword are removed. The [enemy collection](../../../../../docs/enemy-models/README.md) covers typed enemies.
 
 | Action | Knight clip | Dragon clip |
 | --- | --- | --- |

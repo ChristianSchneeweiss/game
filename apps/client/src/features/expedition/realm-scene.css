@@ -1,0 +1,20 @@
+.realm-scene {
+  background: #0a1620 url("/art/arenas.webp") var(--realm-x, 1%)
+    var(--realm-y, 1%) / 204% 310% no-repeat;
+}
+.realm-scene:is(
+  [data-realm="crypt-of-forgotten-echoes"],
+  [data-realm="trial-of-the-storm"],
+  [data-realm="dungeon1"]
+) {
+  --realm-x: 99%;
+}
+.realm-scene:is(
+  [data-realm="trial-of-the-ashen"],
+  [data-realm="trial-of-the-storm"]
+) {
+  --realm-y: 50%;
+}
+.realm-scene:is([data-realm="trial-of-the-tides"], [data-realm="dungeon1"]) {
+  --realm-y: 99%;
+}

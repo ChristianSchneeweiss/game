@@ -1,4 +1,4 @@
-import { PartyCard } from "@/features/expedition/run-ui";
+import { ExpeditionTitle, PartyCard } from "@/features/expedition/run-ui";
 import { InviteFriends } from "@/features/social/invite-friends";
 import {
   PreparationCompany,
@@ -92,22 +92,14 @@ function SharedPreparation() {
         <Link className="expedition-back" to="/dungeons">
           ← All expeditions
         </Link>
-        <header className="expedition-title">
-          <div>
-            <p className="expedition-eyebrow">
-              Shared preparation /{" "}
-              {host ? "You are the host" : "Your host leads the expedition"}
-            </p>
-            <h1>{preparation.name}</h1>
-            <p>
-              Choose one of your characters. Both owners control their own
-              turns, keep their own rewards, and agree before each encounter.
-            </p>
-          </div>
-          <span className="expedition-seal" aria-hidden="true">
-            2<small>PLAYERS</small>
-          </span>
-        </header>
+        <ExpeditionTitle
+          realm={preparation.key}
+          eyebrow={`Shared preparation · ${host ? "Host" : "Guest"}`}
+          title={preparation.name}
+        >
+          Bring one hero each. You control your own turns and keep your own
+          rewards.
+        </ExpeditionTitle>
         {preparation.closedAt ? (
           <section className="expedition-departure">
             <h2>This preparation is closed.</h2>
@@ -172,7 +164,7 @@ function PreparationForm({
   );
   return (
     <div className="expedition-layout">
-      <section className="space-y-6">
+      <section className="space-y-4">
         {host ? (
           <PreparationDungeon preparation={preparation} />
         ) : (
@@ -181,11 +173,7 @@ function PreparationForm({
           </p>
         )}
         <div className="expedition-section-heading">
-          <div>
-            <small>Your character</small>
-            <h2>Choose your adventurer</h2>
-          </div>
-          <span>One owned character</span>
+          <h2>Choose your adventurer</h2>
         </div>
         {characters.length === 0 ? (
           <p>
@@ -201,6 +189,8 @@ function PreparationForm({
               <PartyCard
                 key={character.id}
                 character={character}
+                party={characters}
+                single
                 selected={selected?.id === character.id}
                 onSelect={
                   select.isPending
@@ -211,7 +201,11 @@ function PreparationForm({
                           characterId: character.id,
                         })
                 }
-              />
+              >
+                {selected?.id === character.id && (
+                  <PreparationBuild character={character} party={characters} />
+                )}
+              </PartyCard>
             ))}
           </div>
         )}
@@ -223,7 +217,6 @@ function PreparationForm({
         {host && !preparation.guestUserId ? (
           <InviteFriends lobbyId={preparation.id} />
         ) : null}
-        <LeavePreparation id={preparation.id} host={host} />
       </section>
       <aside className="expedition-prep-side space-y-5">
         <PreparationCompany
@@ -239,7 +232,7 @@ function PreparationForm({
             The host starts once you're both connected and ready.
           </p>
         )}
-        {selected ? <PreparationBuild character={selected} /> : null}
+        <LeavePreparation id={preparation.id} host={host} />
       </aside>
     </div>
   );

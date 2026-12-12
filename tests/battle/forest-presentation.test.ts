@@ -14,7 +14,7 @@ import {
   dressMiniature,
 } from "../../apps/client/src/routes/battle/-presentation/miniature-appearance";
 import { encounterFor } from "../../apps/client/src/routes/battle/-presentation/encounter-presentation";
-import { natureEffectFor } from "../../apps/client/src/routes/battle/-presentation/spell-appearance";
+import { castEffectFor } from "../../apps/client/src/routes/battle/-presentation/spell-appearance";
 import {
   miniatureFor,
   miniatures,
@@ -119,12 +119,18 @@ test("dressing one real knight cannot recolor or dispose another instance's shar
   expect(surfaces(first).map((mesh) => mesh.material)).toEqual(old);
 });
 
-for (const type of ["barkhide-shaman", "elder-treant", "hollowed-oakwarden"]) {
-  test(`${type}: adornments follow the real rig and clean up without accumulating`, async () => {
+for (const [type, detail] of [
+  ["barkhide-shaman", "RootStaff"],
+  ["elder-treant", "HeartwoodMask"],
+  ["hollowed-oakwarden", "HollowSoul"],
+] as const) {
+  test(`${type}: sculpted details follow the rig without accumulating extra meshes`, async () => {
     const definition = miniatureFor({ team: "TEAM_B", type });
     const asset = await load(definition.url);
     const root = clone(asset.scene);
-    const sourceMeshes = new Set(surfaces(root));
+    const sourceMeshes = surfaces(root);
+    const ornament = root.getObjectByName(detail)!;
+    expect(ornament).toBeInstanceOf(Mesh);
     const mixer = new AnimationMixer(root);
     const idle = asset.animations.find(
       (c) => c.name === definition.clips.idle,
@@ -136,29 +142,15 @@ for (const type of ["barkhide-shaman", "elder-treant", "hollowed-oakwarden"]) {
     const appearance = appearanceFor({ id: type, team: "TEAM_B", type }, []);
     for (let cycle = 0; cycle < 3; cycle++) {
       const cleanup = dressMiniature(root, appearance);
-      const additions = surfaces(root).filter(
-        (mesh) => !sourceMeshes.has(mesh),
-      );
-      expect(additions.length).toBeGreaterThan(0);
-      expect(
-        additions.every((mesh) => mesh.parent?.parent?.type === "Bone"),
-      ).toBe(true);
+      expect(surfaces(root)).toEqual(sourceMeshes);
       root.updateMatrixWorld(true);
-      const before = additions.map((mesh) =>
-        mesh.matrixWorld.clone().toArray(),
-      );
+      const before = ornament.matrixWorld.clone();
       mixer.update(0.25);
       root.updateMatrixWorld(true);
-      expect(additions.map((mesh) => mesh.matrixWorld.toArray())).not.toEqual(
-        before,
-      );
-      let disposed = 0;
-      additions.forEach((mesh) =>
-        mesh.geometry.addEventListener("dispose", () => disposed++),
-      );
+      expect(ornament.matrixWorld.equals(before)).toBe(false);
       cleanup();
-      expect(disposed).toBe(additions.length);
-      expect(surfaces(root)).toHaveLength(sourceMeshes.size);
+      expect(root.getObjectByName(detail)).toBe(ornament);
+      expect(surfaces(root)).toEqual(sourceMeshes);
     }
     mixer.stopAllAction();
     mixer.uncacheRoot(root);
@@ -171,7 +163,7 @@ test("real forest casts exercise every nature treatment using only recorded targ
   for (const frame of frames) {
     const cue = frame.cue;
     if (!cue) continue;
-    const effect = natureEffectFor(cue);
+    const effect = castEffectFor(cue);
     if (!effect) continue;
     seen.add(effect);
     expect(cue.kind).toBe("SPELL_CAST");
@@ -182,6 +174,7 @@ test("real forest casts exercise every nature treatment using only recorded targ
     "bark",
     "leaves",
     "roots",
+    "slash",
     "splinters",
     "stone",
     "venom",
@@ -196,6 +189,6 @@ test("real forest casts exercise every nature treatment using only recorded targ
       .map((e) => e.id)
       .sort(),
   );
-  expect(natureEffectFor({ ...root, kind: "EFFECT_TRIGGER" })).toBeUndefined();
-  expect(natureEffectFor({ ...root, skillType: undefined })).toBeUndefined();
+  expect(castEffectFor({ ...root, kind: "EFFECT_TRIGGER" })).toBeUndefined();
+  expect(castEffectFor({ ...root, skillType: undefined })).toBe("arcane");
 });

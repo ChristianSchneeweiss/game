@@ -66,6 +66,7 @@ export const BattleChatBar = ({
           variant="outline"
           size="icon"
           aria-label={isOpen ? "Close battle chat" : "Open battle chat"}
+          aria-expanded={isOpen}
           className={`battle-chat-launcher h-14 w-14 rounded-full border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(2,6,23,0.98))] text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white/10 ${
             isOpen
               ? "border-blue-300/18 bg-blue-400/14 hover:bg-blue-400/18"
@@ -86,6 +87,7 @@ export const BattleChatBar = ({
 
       <div
         data-battle-chat-panel
+        inert={!isOpen}
         className={`absolute right-0 bottom-16 transition-all duration-300 ease-in-out ${
           isOpen
             ? "pointer-events-auto translate-y-0 opacity-100"
@@ -104,6 +106,7 @@ export const BattleChatBar = ({
             </div>
             <Button
               onClick={() => setIsOpen(false)}
+              aria-label="Dismiss chat"
               variant="ghost"
               size="icon"
               className="h-7 w-7 rounded-full text-gray-400 hover:bg-white/8 hover:text-white"
@@ -136,6 +139,7 @@ export const BattleChatBar = ({
             <div className="flex space-x-2">
               <Input
                 value={message}
+                aria-label="Battle message"
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyPress={handleKeyPress}
                 placeholder="Type a message..."
@@ -144,6 +148,7 @@ export const BattleChatBar = ({
               />
               <Button
                 onClick={handleSendMessage}
+                aria-label="Send message"
                 disabled={!message.trim() || !isConnected}
                 size="icon"
                 className="h-11 w-11 rounded-2xl bg-blue-400 text-slate-950 hover:bg-blue-300"

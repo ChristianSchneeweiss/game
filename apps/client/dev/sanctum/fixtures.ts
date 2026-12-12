@@ -5,6 +5,13 @@ import { equipmentFactory } from "@loot-game/game/items/equipment/equipment-fact
 import { EquipmentTypeSchema } from "@loot-game/game/items/equipment-types";
 import { passiveSkillFactory } from "@loot-game/game/passive-skills/base/passive-skill.factory";
 import { trialOfTheNature } from "@loot-game/game/dungeons/trial-of-the-nature";
+import { dungeon1 } from "@loot-game/game/dungeons/dungeon1";
+import { cryptOfForgottenEchoes } from "@loot-game/game/dungeons/crypt-of-forgotten-echoes";
+import { trialOfTheAshen } from "@loot-game/game/dungeons/trial-of-the-ashen";
+import { trialOfTheStorm } from "@loot-game/game/dungeons/trial-of-the-storm";
+import { trialOfTheTides } from "@loot-game/game/dungeons/trial-of-the-tides";
+import { DungeonKeySchema } from "@loot-game/game/dungeons/dungeon-keys";
+import { rollDungeonRoute } from "@loot-game/game/dungeons/route-catalog";
 import { createEnemyFromType } from "../../../server/src/game-usecases/enemy-factory";
 import type { SpellType } from "@loot-game/game/spells/base/spell-types";
 import { ownerId } from "./auth";
@@ -74,6 +81,14 @@ export const heroes = [
   makeCharacter("hero-2", "Alden"),
 ];
 export const config = trialOfTheNature();
+const dungeons = {
+  dungeon1,
+  "crypt-of-forgotten-echoes": cryptOfForgottenEchoes,
+  "trial-of-the-ashen": trialOfTheAshen,
+  "trial-of-the-nature": trialOfTheNature,
+  "trial-of-the-storm": trialOfTheStorm,
+  "trial-of-the-tides": trialOfTheTides,
+};
 if (scenario === "consumables") {
   heroes[0]!.health = 70;
   heroes[0]!.mana = 15;
@@ -274,7 +289,10 @@ export const run = {
   playerTeam: heroes,
   loot,
   shared: null,
-  route: null,
+  route:
+    scenario === "branching"
+      ? rollDungeonRoute(config.availableEnemies.length, () => 0.74)
+      : null,
   actualEnemies: config.availableEnemies.map((types, wave) =>
     types.map((type, index) =>
       createEnemyFromType(type, `enemy-${wave}-${index}`),
@@ -288,8 +306,9 @@ export function queryFixture(path: string, input: unknown): unknown {
   switch (path) {
     case "character.getAiControl":
       return (
-        aiDefaults.get((input as { characterId: string }).characterId) ??
-        { ...MANUAL_CONTROL }
+        aiDefaults.get((input as { characterId: string }).characterId) ?? {
+          ...MANUAL_CONTROL,
+        }
       );
     case "character.getConsumableLoadout":
       return (
@@ -312,7 +331,11 @@ export function queryFixture(path: string, input: unknown): unknown {
           }))
         : [];
     case "character.getCharacters":
-      return empty ? [] : heroes;
+      return empty
+        ? heroes.slice(2)
+        : scenario === "solo"
+          ? [heroes[0], ...heroes.slice(2)]
+          : heroes;
     case "character.getCharacter":
       return heroes.find((hero) => hero.id === (input as { id: string }).id);
     case "activeBattles":
@@ -392,7 +415,7 @@ export function queryFixture(path: string, input: unknown): unknown {
     case "preparation.get":
       return preparation;
     case "dungeon.getConfig":
-      return config;
+      return dungeons[DungeonKeySchema.parse((input as { key: string }).key)]();
     case "dungeon.allDungeons":
       return empty ? [] : [{ ...run, shared: false, guest: false }];
     case "dungeon.getRun":

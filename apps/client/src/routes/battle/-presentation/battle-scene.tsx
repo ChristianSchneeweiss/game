@@ -2,12 +2,13 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Component,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
-import { PCFShadowMap, Vector3 } from "three";
+import { PCFShadowMap, PointLight, Vector3 } from "three";
 import type { Entity } from "@loot-game/game/entity-types";
 import type { Stats, VisualCue } from "./timeline";
 import { useMiniatureAssets } from "./miniature";
@@ -19,6 +20,8 @@ import { encounterFor } from "./encounter-presentation";
 import { appearanceFor } from "./miniature-appearance";
 import { BattleActor } from "./battle-actor";
 import { BattleLabels } from "./battle-labels";
+import { recoveryProgress, type CombatImpact } from "./combat-impact";
+import { castMotion, frameCast } from "./combat-camera";
 import type { ConditionDetail } from "./battle-effects";
 import type { GridState } from "@loot-game/game/tactical/types";
 import type { BattleSession } from "../-hooks/use-battle";
@@ -45,6 +48,10 @@ type Props = {
   resolvedEvent?: TimelineEventFull["event"];
   cueKey: string;
   impact: boolean;
+  contact?: CombatImpact;
+  motionScale: number;
+  phaseProgress: () => number;
+  cueProgress: () => number;
   speed: number;
   reducedMotion: boolean;
   onFailure: () => void;
@@ -121,23 +128,45 @@ function CameraAndMetrics({
   positions,
   labels,
   onFailure,
-  cueKind,
+  cue,
+  contact,
+  phaseProgress,
+  motionScale,
+  speed,
   participants,
   grid,
-}: {
+}: Pick<
+  Props,
+  | "cue"
+  | "contact"
+  | "phaseProgress"
+  | "motionScale"
+  | "speed"
+  | "participants"
+  | "grid"
+  | "onFailure"
+> & {
   positions: Map<string, [number, number, number]>;
   labels: Map<string, HTMLDivElement>;
-  onFailure: () => void;
-  cueKind?: string;
-  participants: Entity[];
-  grid?: GridState;
 }) {
-  const { camera, size, gl } = useThree();
+  const { camera, size, gl, invalidate } = useThree();
   const times = useRef<number[]>([]);
   const activeTimes = useRef<number[]>([]);
   const activeKinds = useRef(new Set<string>());
   const frameCount = useRef(0);
   const point = useMemo(() => new Vector3(), []);
+  const light = useRef<PointLight>(null);
+  const cast = useMemo(() => frameCast(cue, positions), [cue, positions]);
+  const zoom = grid
+    ? gridCameraZoom(
+        grid.battlefield.width,
+        grid.battlefield.height,
+        size.width,
+        size.height,
+      )
+    : Math.min(size.width / 24, size.height / 9.3);
+  const center = grid ? 0 : 1.4;
+  const depth = grid ? 18 : 15;
   const labelHeights = useMemo(
     () =>
       new Map(
@@ -153,46 +182,87 @@ function CameraAndMetrics({
     return () =>
       gl.domElement.removeEventListener("webglcontextlost", onFailure);
   }, [gl, onFailure]);
-  useEffect(() => {
-    if ("zoom" in camera) {
-      const zoom = grid
-        ? gridCameraZoom(
-            grid.battlefield.width,
-            grid.battlefield.height,
-            size.width,
-            size.height,
-          )
-        : Math.min(size.width / 24, size.height / 9.3);
+  useLayoutEffect(() => {
+    if ("zoom" in camera && size.width && size.height) {
       camera.zoom = zoom;
-      camera.position.set(grid ? 0 : 1.4, grid ? 19 : 9.5, grid ? 18 : 15);
-      camera.lookAt(grid ? 0 : 1.4, grid ? 0 : 1.65, 0);
+      camera.position.set(center, grid ? 17.5 : 9.5, depth);
+      camera.lookAt(center, grid ? 0.55 : 1.65, 0);
       camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
       // Keep overhead labels within one projected tile as the viewport changes.
       for (const label of labels.values()) {
-        label.style.maxWidth = grid
-          ? `${Math.max(24, zoom * TILE_SIZE - 4)}px`
-          : "";
+        label.style.setProperty(
+          "--name-width",
+          `${Math.max(24, zoom * (grid ? TILE_SIZE : 3.15) - 4)}px`,
+        );
       }
     }
-  }, [camera, size, labels, grid?.battlefield.width, grid?.battlefield.height]);
+  }, [camera, size, labels, center, depth, zoom]);
+  useLayoutEffect(() => invalidate());
   useFrame((_, delta) => {
+    const phase = phaseProgress();
+    const motion =
+      cast && motionScale > 0
+        ? castMotion(cast, contact, phase, motionScale)
+        : undefined;
+    const magnification = motion?.magnification ?? 1;
+    const pan = 1 - 1 / magnification;
+    camera.position.x =
+      center +
+      ((cast?.focusX ?? center) - center) * pan +
+      (motion?.offsetX ?? 0);
+    camera.position.z =
+      depth + (cast?.focusZ ?? 0) * pan + (motion?.offsetZ ?? 0);
+    if (zoom && camera.zoom !== zoom * magnification) {
+      camera.zoom = zoom * magnification;
+      camera.updateProjectionMatrix();
+    }
+    camera.updateMatrixWorld();
+    if (light.current) {
+      light.current.intensity = motion?.light ?? 0;
+      if (cast && motion) {
+        const origin = contact ? cast.target : cast.source;
+        light.current.position.set(origin[0], 2.45, origin[2] + 1.1);
+        light.current.color.set(cast.color);
+      }
+    }
     for (const [id, position] of positions) {
       point
         .set(position[0], labelHeights.get(id) ?? 2.6, position[2])
         .project(camera);
       const label = labels.get(id);
       if (label) {
-        label.style.transform = `translate(${((point.x + 1) * size.width) / 2}px, ${((-point.y + 1) * size.height) / 2}px) translate(-50%, -100%)`;
+        const horizontal = ((point.x + 1) * size.width) / 2;
+        const vertical = Math.max(26, ((1 - point.y) * size.height) / 2);
+        label.style.transform = `translate(${horizontal}px, ${vertical}px) translate(-50%, -100%)`;
         label.style.visibility = "visible";
+        if (contact?.targets.has(id)) {
+          const number = label.querySelector<HTMLElement>(".battle-float");
+          const loss = label.querySelector<HTMLElement>(".battle-health-loss");
+          const progress = motionScale ? phase : 0.35;
+          if (loss)
+            loss.style.transform = `scaleX(${1 - Math.max(0, (progress - 0.3) / 0.7) ** 2})`;
+          if (number) {
+            const lift = 1 - (1 - progress) ** 3;
+            const punch = motionScale
+              ? 0.24 * Math.sin(Math.min(1, progress * 3) * Math.PI)
+              : 0;
+            const left =
+              Math.max(34, Math.min(size.width - 34, horizontal)) - horizontal;
+            const top = vertical < 84 ? 66 : 3;
+            number.style.transform = `translate(calc(-50% + ${left}px), ${top - lift * 17}px) scale(${1 + punch})`;
+            number.style.opacity = String(Math.min(1, (1 - progress) * 5));
+          }
+        }
       }
     }
     const values = times.current;
     values.push(delta * 1000);
     if (values.length > 1800) values.shift();
-    if (cueKind) {
+    if (cue && speed > 0) {
       activeTimes.current.push(delta * 1000);
       if (activeTimes.current.length > 1800) activeTimes.current.shift();
-      activeKinds.current.add(cueKind);
+      activeKinds.current.add(cue.kind);
     }
     if (++frameCount.current % 60 === 0) {
       window.__battleSceneMetrics = {
@@ -208,7 +278,7 @@ function CameraAndMetrics({
       };
     }
   });
-  return null;
+  return <pointLight ref={light} intensity={0} distance={5} />;
 }
 
 function Diorama({
@@ -242,11 +312,9 @@ function Diorama({
         : formation(props.participants),
     [props.participants, props.grid],
   );
-  const moveElapsed = useRef(0);
-  useEffect(() => {
-    moveElapsed.current = 0;
-  }, [props.cueKey]);
-  useFrame((_, delta) => {
+  const recovery = () =>
+    recoveryProgress(props.phaseProgress(), props.durationMs, props.contact);
+  useFrame(() => {
     if (
       !props.grid ||
       props.cue?.kind !== "MOVE" ||
@@ -255,10 +323,8 @@ function Diorama({
       props.reducedMotion
     )
       return;
-    moveElapsed.current +=
-      (Math.min(delta, 0.1) * props.speed * 1000) / props.durationMs;
     const route = props.cue.path;
-    const fraction = Math.min(1, moveElapsed.current) * (route.length - 1);
+    const fraction = props.cueProgress() * (route.length - 1);
     const segment = Math.min(route.length - 1, Math.floor(fraction));
     const start = tileToWorld(route[segment], props.grid.battlefield);
     const end = tileToWorld(
@@ -309,7 +375,11 @@ function Diorama({
         participants={props.participants}
         labels={labels}
         onFailure={onFailure}
-        cueKind={props.speed > 0 ? props.cue?.kind : undefined}
+        cue={props.cue}
+        contact={props.contact}
+        phaseProgress={props.phaseProgress}
+        motionScale={props.motionScale}
+        speed={props.speed}
       />
       {props.grid ? (
         <TacticalArena
@@ -330,6 +400,14 @@ function Diorama({
           key={entity.id}
           {...props}
           entity={entity}
+          reaction={props.contact?.targets.get(entity.id)}
+          source={positions.get(
+            props.contact?.targets.get(entity.id)?.sourceId ?? "",
+          )}
+          recovery={recovery}
+          aim={positions.get(
+            props.cue?.targetIds.find((id) => id !== entity.id) ?? "",
+          )}
           stats={props.stats.get(entity.id)}
           selected={props.selected.includes(entity.id)}
           legal={props.legal.includes(entity.id)}
@@ -349,13 +427,13 @@ function Diorama({
         />
       ))}
       <ActionFeedback
+        battlefield={props.grid?.battlefield}
         event={props.resolvedEvent}
         cue={props.cue}
         cueKey={props.cueKey}
         positions={positions}
-        durationMs={props.durationMs}
         impact={props.impact}
-        speed={props.speed}
+        phaseProgress={props.phaseProgress}
         reducedMotion={props.reducedMotion}
       />
     </>
@@ -370,6 +448,9 @@ export default function BattleScene(props: Props) {
       <GraphicsBoundary onFailure={props.onFailure}>
         <Canvas
           orthographic
+          frameloop={
+            props.reducedMotion || props.speed === 0 ? "demand" : "always"
+          }
           shadows={{ type: PCFShadowMap }}
           dpr={[1, 1.5]}
           camera={{ position: [0.4, 8.5, 15], near: 0.1, far: 100, zoom: 50 }}

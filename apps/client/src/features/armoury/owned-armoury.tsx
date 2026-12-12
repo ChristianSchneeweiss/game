@@ -287,6 +287,7 @@ function ItemPage({
               <Link
                 to="/characters/$character-id"
                 params={{ "character-id": entry.equippedBy }}
+                search={{ tab: "equipment", slot: entry.item.equipmentSlot }}
               >
                 View equipped character <ArrowUpRight size={16} />
               </Link>

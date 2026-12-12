@@ -4,13 +4,17 @@
   --library-gold: var(--rpg-gold);
   --library-muted: var(--rpg-text-muted);
   --library-line: var(--rpg-line);
-  padding-top: 1.5rem;
+  padding-top: clamp(1.25rem, 3vh, 2rem);
+}
+.library-page .rpg-shell {
+  max-width: 1250px;
 }
 .library-heading {
   display: flex;
   justify-content: space-between;
-  align-items: end;
-  gap: 2rem;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
   margin: 0 0 1.25rem;
 }
 .library-eyebrow {
@@ -23,31 +27,28 @@
   text-transform: uppercase;
 }
 .library-heading h1 {
-  color: #f2e5c8;
-  font: 500 clamp(2rem, 3vw, 2.75rem)/1.15 var(--rpg-font-display);
-  margin: 0.55rem 0;
-  letter-spacing: -0.04em;
+  font: 500 clamp(1.8rem, 3vw, 2.8rem)/1.2 var(--rpg-font-display);
 }
-.library-heading > div > p:last-child {
-  color: var(--library-muted);
-  font-size: 1rem;
+.library-view {
+  display: flex;
+  background: #05121be0;
+  border: 1px solid var(--rpg-border-bronze);
 }
-.library-total {
+.library-view button {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0 0 0.4rem 1.5rem;
-  border-left: 1px solid var(--library-line);
-}
-.library-total strong {
-  color: var(--library-gold);
-  font: 500 2.6rem var(--rpg-font-display);
-}
-.library-total span {
-  max-width: 5rem;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
   color: var(--library-muted);
-  font-size: 0.85rem;
-  line-height: 1.4;
+}
+.library-view [aria-pressed="true"] {
+  color: var(--rpg-gold);
+  background: var(--rpg-selected);
+  box-shadow: inset 0 -2px var(--rpg-gold);
+}
+.library-return {
+  display: none;
 }
 .library-workspace {
   display: grid;
@@ -66,7 +67,7 @@
   overflow-x: auto;
   scrollbar-width: thin;
   border-bottom: 1px solid var(--library-line);
-  background: linear-gradient(90deg, #3b3022, var(--rpg-panel-parchment));
+  background: #04111b9e;
 }
 .library-categories button {
   display: flex;
@@ -75,12 +76,12 @@
   width: auto;
   min-height: 44px;
   flex: 1 0 auto;
-  padding: 0.6rem 0.75rem;
+  padding: 0.9rem 0.85rem;
   white-space: nowrap;
   border: 1px solid transparent;
   border-radius: var(--radius);
-  color: #c8bea9;
-  font-size: 0.88rem;
+  color: var(--rpg-text-muted);
+  font-size: 1rem;
   text-align: left;
 }
 .library-categories button + button {
@@ -88,18 +89,16 @@
 }
 .library-categories button svg {
   flex-shrink: 0;
-  color: #a99b7c;
+  color: var(--rpg-text-muted);
 }
 .library-categories button small {
   margin-left: auto;
-  color: #ab9b7b;
-  font:
-    0.7rem ui-monospace,
-    monospace;
+  color: var(--rpg-text-faint);
+  font: 0.95rem var(--rpg-font-body);
 }
 .library-categories button[aria-pressed="true"] {
   background: #c5a36215;
-  border-color: #c5a36240;
+  box-shadow: inset 0 -2px var(--rpg-gold);
   color: #f1d79e;
 }
 .library-categories button[aria-pressed="true"] svg {
@@ -135,7 +134,7 @@
   min-width: 0;
   color: var(--library-muted);
   min-height: 44px;
-  background: #0c0f0d;
+  background: var(--rpg-bg-0);
   border: 1px solid #8a775350;
   border-radius: var(--radius);
   padding: 0 0.7rem;
@@ -165,11 +164,11 @@
 .library-attributes input {
   min-height: 44px;
   color: #e1d7c4;
-  background: #20221d;
+  background: var(--rpg-bg-1);
   border: 1px solid #8a775350;
   border-radius: var(--radius);
   padding: 0.4rem 0.55rem;
-  font-size: 0.8rem;
+  font-size: 0.925rem;
 }
 .library-page button,
 .library-page summary {
@@ -180,12 +179,12 @@
     background-color 0.15s,
     color 0.15s;
 }
-.library-page button:hover {
+.library-page :not(.rpg-reading-surface) > button:hover {
   background-color: #d4b77713;
   color: #f7dfae;
 }
 .library-page :is(button, select, input, summary):focus-visible {
-  outline: 2px solid var(--library-gold);
+  outline: 2px solid var(--rpg-focus);
   outline-offset: 3px;
 }
 .library-preview {
@@ -249,7 +248,7 @@
   padding: 0.5rem 1rem;
   border-block: 1px solid var(--library-line);
   color: var(--library-muted);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
 }
 .library-results button {
   color: var(--library-gold);
@@ -258,9 +257,97 @@
 }
 .library-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(310px, 36%);
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 38%);
   align-items: start;
-  border-top: 5px double var(--rpg-border-gold);
+  border-top: 1px solid var(--rpg-border-bronze);
+}
+.library-content:not(:has(.library-detail)) {
+  grid-template-columns: 1fr;
+}
+.library-list[data-view="gallery"] .library-table {
+  display: block;
+}
+.library-list[data-view="gallery"] .library-family-heading {
+  display: block;
+  background: #061520;
+}
+.library-list[data-view="gallery"] :is(thead, td:nth-child(n + 3)) {
+  display: none;
+}
+.library-list[data-view="gallery"] tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 144px), 1fr));
+  padding: 0.8rem;
+  gap: 0.4rem;
+}
+.library-list[data-view="gallery"] tbody tr {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 0.55rem;
+  border: 1px solid transparent;
+  border-bottom-color: var(--rpg-line);
+  background: radial-gradient(ellipse at 50% 30%, #26546459, transparent 70%);
+}
+.library-list[data-view="gallery"] tbody tr[data-selected="true"] {
+  background: radial-gradient(ellipse at 50% 25%, #72583568, #071522a1);
+  border-color: var(--rpg-gold);
+}
+.library-list[data-view="gallery"] th button {
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  text-align: center;
+  font-size: 1rem;
+  justify-content: start;
+  color: inherit;
+  background: none;
+}
+.library-list[data-view="gallery"] th {
+  width: 100%;
+}
+.library-list[data-view="gallery"] th button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.library-list[data-view="gallery"] tr:has(button:is(:hover, :focus-visible)) {
+  border-color: var(--rpg-gold);
+}
+.library-list[data-view="gallery"] td {
+  padding: 0;
+  margin-top: auto;
+  min-width: 0;
+  font-family: var(--rpg-font-body);
+}
+.library-list[data-view="gallery"] button > span:last-child {
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  font-weight: 500;
+}
+.library-list[data-view="gallery"] .library-might {
+  margin-top: auto;
+  font-size: 0.88rem;
+  color: var(--rpg-text-muted);
+}
+.library-list[data-view="gallery"] .library-might small {
+  font-size: 0.8rem;
+}
+.library-list[data-view="gallery"] button > :first-child {
+  box-shadow: 0 4px 12px #0007;
+}
+.library-list,
+.library-detail {
+  scroll-padding: 1rem;
+}
+.library-page .library-content > :is(.library-list, .library-detail) {
+  max-height: clamp(450px, calc(100dvh - 310px), 860px);
+}
+.library-page .library-content > .library-detail {
+  height: 100%;
 }
 .library-list {
   min-width: 0;
@@ -277,12 +364,12 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #20211b;
+  background: var(--rpg-bg-1);
 }
 .library-table thead th {
   padding: 0.85rem 0.65rem;
   color: #b6a786;
-  font: 500 0.65rem var(--rpg-font-display);
+  font: 500 0.88rem var(--rpg-font-body);
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
@@ -457,13 +544,38 @@
   align-items: center;
   gap: 0.9rem;
 }
+.library-creature {
+  --exp-dim: var(--rpg-text-muted);
+  --exp-gold: var(--rpg-gold);
+  --exp-line: var(--rpg-border-bronze);
+  min-height: 270px;
+  margin-top: 1rem;
+  color: var(--rpg-text-main);
+}
+.library-creature .expedition-gear-canvas {
+  height: 282px;
+}
+.library-creature .expedition-preview-controls {
+  gap: 0.5rem;
+}
+.library-creature .expedition-preview-controls button {
+  width: 44px;
+}
+.library-creature .expedition-preview-controls .preview-motion {
+  font: 600 0.75rem var(--rpg-font-display);
+  width: 106px;
+}
+.library-creature .expedition-preview-controls button:hover {
+  color: #fff3da;
+  background: #193140;
+}
 .library-detail-heading > img {
   flex-shrink: 0;
   border-radius: 0.5rem;
   box-shadow: 0 4px 20px #0005;
 }
 .library-detail-heading .library-eyebrow {
-  font-size: 0.55rem;
+  font-size: 0.75rem;
   letter-spacing: 0.09em;
 }
 .library-detail h2 {
@@ -668,6 +780,22 @@
   padding-bottom: 0.5rem;
 }
 @media (max-width: 850px) {
+  .library-page .library-content > .library-detail {
+    max-height: none;
+    height: auto;
+    scroll-margin-top: 0.7rem;
+  }
+  .library-page .library-content > .library-list {
+    max-height: 52svh;
+  }
+  .library-detail .library-return {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--rpg-ink-gold);
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+  }
   .library-content {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -689,15 +817,35 @@
     align-items: center;
     margin-bottom: 1.25rem;
   }
-  .library-total {
-    display: none;
+  .library-view button {
+    padding: 0.45rem;
+    font-size: 0.875rem;
+    gap: 0.3rem;
   }
   .library-categories {
-    gap: 0.25rem;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+  }
+  .library-list[data-view="gallery"] tbody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.45rem;
+  }
+  .library-categories button small {
+    display: none;
   }
   .library-categories button {
-    padding: 0.65rem 0.5rem;
-    font-size: 0.8rem;
+    padding: 0.45rem 0.2rem;
+    font-size: 0.875rem;
+    gap: 0.35rem;
+    grid-column: span 2;
+    justify-content: center;
+  }
+  .library-categories button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .library-categories svg {
+    width: 15px;
   }
   .library-toolbar {
     padding: 0.75rem;
@@ -721,7 +869,7 @@
   }
   .library-results {
     padding: 0.7rem 1rem;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
   }
   .library-table th button {
     padding-left: 0.8rem;

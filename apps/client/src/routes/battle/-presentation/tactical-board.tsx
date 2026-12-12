@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { ActorPortrait } from "@/components/game-art";
 import { useId, useRef } from "react";
 import type { Entity } from "@loot-game/game/entity-types";
 import type { GridState, Tile } from "@loot-game/game/tactical/types";
@@ -77,7 +78,6 @@ export function TacticalBoard({
           <label>
             Threat preview
             <select
-              aria-label="Preview enemy threat"
               value={tactical.threatId}
               onChange={(event) => tactical.setThreatId(event.target.value)}
             >
@@ -104,8 +104,8 @@ export function TacticalBoard({
         {tactical?.targeting
           ? describeTargeting(tactical.targeting)
           : "Orthogonal movement · one step per tile"}
-        . Obstacles block movement; attacks pass through. Arrow keys navigate;
-        Enter or touch selects. Confirm below.
+        . Attacks pass through obstacles. Move with the arrow keys and press
+        Enter, or tap a tile to select it.
       </p>
       <div className="tactical-board-scroll">
         <div
@@ -191,19 +191,25 @@ export function TacticalBoard({
                       }}
                     >
                       <small aria-hidden="true">
-                        {x + 1}·{y + 1}
-                      </small>
-                      <span aria-hidden="true">
-                        {occupant
-                          ? ally
-                            ? "◆"
-                            : "▲"
-                          : blocked.has(key)
+                        {x + 1}, {y + 1}
+                        {occupant && ":"}
+                      </small>{" "}
+                      {occupant ? (
+                        <ActorPortrait
+                          actor={occupant}
+                          participants={participants}
+                        />
+                      ) : (
+                        <span aria-hidden="true">
+                          {blocked.has(key)
                             ? "▨"
                             : path.has(key)
-                              ? "•"
-                              : "·"}
-                      </span>
+                              ? "◆"
+                              : !session?.activeSpell && reachable.has(key)
+                                ? "◇"
+                                : "·"}
+                        </span>
+                      )}
                       {occupant && <strong>{occupant.name}</strong>}
                     </button>
                   </div>

@@ -4,19 +4,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { enemyModelRoster } from "./enemy-model-roster";
 import "./enemy-models.css";
 
-type ModelReport = {
-  output: string;
-  bytes: number;
-  meshes: number;
-  skins: number;
-  url: string;
-};
-const reports = Promise.all(
-  ["build-report", "fbx-report", "original-report"].map(async (name) => {
-    const response = await fetch(`/models/enemies-v1/${name}.json`);
+const reports = fetch("/models/enemies-v1/original-report.json").then(
+  async (response) => {
     if (!response.ok) throw new Error("Model provenance unavailable");
-    return response.json() as Promise<ModelReport[]>;
-  }),
+    return response.json() as Promise<{ output: string; bytes: number }[]>;
+  },
 );
 
 const element = <T = HTMLDivElement>(id: string) =>
@@ -131,19 +123,6 @@ function disposeModel() {
 async function selectModel(index: number) {
   const id = ++selection;
   const creature = enemyModelRoster[index]!;
-  let metadata: ModelReport[][];
-  try {
-    metadata = await reports;
-  } catch (error) {
-    if (id === selection) element("status").textContent = String(error);
-    return;
-  }
-  const [report, fbxReport, originalReport] = metadata;
-  if (id !== selection) return;
-  const entry = [...report, ...fbxReport].find(
-    (item) => item.output === creature.file,
-  );
-  const original = originalReport.find((item) => item.output === creature.file);
   document
     .querySelectorAll<HTMLButtonElement>("nav button")
     .forEach((button) =>
@@ -154,12 +133,16 @@ async function selectModel(index: number) {
     );
   element("model-name").textContent = creature.name;
   element("family").textContent = creature.family.toUpperCase();
-  element("badge").textContent = entry ? "ANIMATED BASE" : "ORIGINAL DRAFT";
   element("status").textContent = "Loading model…";
   clipSelect.replaceChildren();
   element("model-notes").replaceChildren();
   disposeModel();
   try {
+    const metadata = await reports;
+    if (id !== selection) return;
+    const original = metadata.find((item) => item.output === creature.file);
+    if (!original)
+      throw new Error(`Missing export report for ${creature.file}`);
     const gltf = await loader.loadAsync(`/models/enemies-v1/${creature.file}`);
     if (id !== selection) {
       disposeObject(gltf.scene);
@@ -193,7 +176,7 @@ async function selectModel(index: number) {
     const center = box.getCenter(new THREE.Vector3());
     model.position.set(
       -center.x * scale,
-      -box.min.y * scale + (creature.file.startsWith("Flying-") ? 0.12 : 0),
+      -box.min.y * scale,
       -center.z * scale,
     );
     scene.add(model);
@@ -203,24 +186,13 @@ async function selectModel(index: number) {
     description.textContent = creature.notes;
     notes.appendChild(description);
     const text = document.createElement("p");
-    text.textContent = entry
-      ? `${(entry.bytes / 1024).toFixed(0)} KB · ${entry.meshes} meshes · ${entry.skins} skins · CC0 source · Self-contained GLB.`
-      : `${((original?.bytes ?? 0) / 1024).toFixed(0)} KB · Original project asset · Self-contained animated GLB.`;
+    text.textContent = `${(original.bytes / 1024).toFixed(0)} KB · ${clips.length} motions · Self-contained animated GLB.`;
     notes.appendChild(text);
     const download = document.createElement("a");
     download.textContent = "Download GLB ↓";
     download.href = `/models/enemies-v1/${creature.file}`;
     download.download = creature.file;
     notes.appendChild(download);
-    if (entry) {
-      const link = document.createElement("a");
-      link.textContent = "Original source ↗";
-      link.href = entry.url;
-      link.target = "_blank";
-      link.rel = "noreferrer";
-      link.style.marginLeft = "20px";
-      notes.appendChild(link);
-    }
   } catch (error) {
     if (id === selection)
       element("status").textContent = `Could not load model: ${String(error)}`;

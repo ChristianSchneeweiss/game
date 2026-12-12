@@ -51,6 +51,9 @@ const meleeSpells = new Set([
   "earthshatter",
   "storm-pulse",
 ]);
+export function isMeleeSpell(type: SpellType) {
+  return meleeSpells.has(type);
+}
 export type DisplayFrame = {
   stats: Map<string, Stats>;
   grid?: GridState;
@@ -192,13 +195,17 @@ export function buildTimeline(
         cue.major =
           owner?.spell.config.tier === "S" ||
           (owner?.spell.config.manaCost ?? 0) >= 35;
-        cue.style = data.healingApplied?.size
-          ? "heal"
-          : !data.damageApplied?.size && data.effectsApplied?.size
-            ? "ward"
-            : owner && meleeSpells.has(owner.spell.config.type)
-              ? "melee"
-              : "spell";
+        const damaging =
+          data.damageApplied?.size ||
+          data.impacts?.some((impact) => impact.healthChange < 0);
+        cue.style =
+          !damaging && data.healingApplied?.size
+            ? "heal"
+            : !damaging && data.effectsApplied?.size
+              ? "ward"
+              : owner && isMeleeSpell(owner.spell.config.type)
+                ? "melee"
+                : "spell";
         const appliedIds = [...(data.effectsApplied?.values() ?? [])].flat();
         const passiveOnly =
           data.origin === "passive" ||

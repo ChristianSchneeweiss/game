@@ -26,7 +26,7 @@ export type MiniatureDefinition = {
   offset?: [number, number, number];
   deathOffsetY?: number;
   halfDepth?: number;
-  clips: Record<MiniatureAction, string | null>;
+  clips: Record<MiniatureAction, string | null> & { walk?: string };
 };
 function modelUrl(name: string) {
   const suffix = loadSample ? `?sample=${encodeURIComponent(loadSample)}` : "";
@@ -34,17 +34,18 @@ function modelUrl(name: string) {
 }
 export const miniatures: Record<"party" | "enemy", MiniatureDefinition> = {
   party: {
-    id: "knight",
+    id: "wayfarer",
     url:
       sceneFault === "model"
         ? "/models/missing-knight.glb"
-        : modelUrl("knight"),
-    name: "KayKit Knight",
-    scale: 1,
-    facing: Math.PI / 3,
+        : modelUrl("adventurer"),
+    name: "Shard Wayfarer",
+    scale: 1.09,
+    facing: Math.PI / 6,
     labelHeight: 2.6,
     clips: {
       idle: "Idle",
+      walk: "Walk",
       attack:
         sceneFault === "clip"
           ? "Missing_Attack"

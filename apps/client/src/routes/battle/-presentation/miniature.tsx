@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   AnimationMixer,
@@ -132,12 +132,15 @@ type Props = {
   asset: GLTF;
   appearance: MiniatureAppearance;
   definition: MiniatureDefinition;
-  action: MiniatureAction;
+  action: MiniatureAction | "walk";
   cueKey: string;
   reducedMotion: boolean;
   deathSettled: boolean;
   speed: number;
   durationMs: number;
+  cueProgress?: () => number;
+  cueDurationMs?: number;
+  reactionProgress?: () => number;
 };
 export function Miniature({
   asset,
@@ -149,9 +152,13 @@ export function Miniature({
   deathSettled,
   speed,
   durationMs,
+  cueProgress,
+  cueDurationMs,
+  reactionProgress,
 }: Props) {
   const pose = useRef<Group>(null);
   const elapsed = useRef(0);
+  const clipDuration = useRef(0);
   const instance = useMemo(() => {
     const root = clone(asset.scene);
     root.traverse((node) => {
@@ -163,11 +170,11 @@ export function Miniature({
     });
     return { root, mixer: new AnimationMixer(root) };
   }, [asset]);
-  useEffect(
+  useLayoutEffect(
     () => dressMiniature(instance.root, appearance),
     [instance, appearance],
   );
-  useEffect(
+  useLayoutEffect(
     () => () => {
       instance.mixer.stopAllAction();
       instance.mixer.uncacheRoot(instance.root);
@@ -177,7 +184,7 @@ export function Miniature({
     },
     [instance],
   );
-  useEffect(() => {
+  useLayoutEffect(() => {
     elapsed.current = 0;
     const name =
       definition.clips[reducedMotion && action !== "death" ? "idle" : action];
@@ -190,16 +197,15 @@ export function Miniature({
         (clip) => clip.name === definition.clips.idle && clip.duration > 0,
       );
     instance.mixer.stopAllAction();
+    clipDuration.current = clip?.duration ?? 0;
     if (!clip) return;
     const animation = instance.mixer.clipAction(clip);
+    const repeat = action === "idle" || action === "walk";
     animation
       .reset()
-      .setLoop(
-        action === "idle" ? LoopRepeat : LoopOnce,
-        action === "idle" ? Infinity : 1,
-      );
+      .setLoop(repeat ? LoopRepeat : LoopOnce, repeat ? Infinity : 1);
     animation.clampWhenFinished = true;
-    animation.timeScale = ["attack", "cast", "heal"].includes(action)
+    animation.timeScale = ["attack", "cast", "heal", "walk"].includes(action)
       ? clip.duration * (1000 / durationMs)
       : 1;
     animation.play();
@@ -229,19 +235,36 @@ export function Miniature({
   );
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1) * speed;
-    if (!reducedMotion) instance.mixer.update(dt);
+    const reaction = reactionProgress?.();
+    if (!reducedMotion) {
+      if (reaction !== undefined)
+        instance.mixer.setTime(reaction * clipDuration.current);
+      else if (
+        cueProgress &&
+        (action === "walk" ||
+          action === "attack" ||
+          action === "cast" ||
+          action === "heal")
+      )
+        instance.mixer.setTime(
+          (cueProgress() * (cueDurationMs ?? durationMs)) / 1000,
+        );
+      else instance.mixer.update(dt);
+    }
     elapsed.current += dt;
     if (!pose.current) return;
     const falling = action === "death";
     const progress =
       falling && (deathSettled || reducedMotion)
         ? 1
-        : Math.min(elapsed.current / 0.65, 1);
+        : (reaction ?? Math.min(elapsed.current / 0.65, 1));
     const topple = falling && !nativeDeath ? (progress * Math.PI) / 2 : 0;
     pose.current.rotation.x = -topple;
     pose.current.rotation.z =
       action === "hit" && !nativeHit && !reducedMotion
-        ? Math.sin(Math.min(elapsed.current / 0.35, 1) * Math.PI) * 0.16
+        ? Math.sin(
+            (reaction ?? Math.min(elapsed.current / 0.35, 1)) * Math.PI,
+          ) * 0.16
         : 0;
     // Ground native death poses (including flying rigs), or a toppled idle body.
     pose.current.position.y =

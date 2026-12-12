@@ -25,7 +25,3 @@
 .battle-3d[data-encounter="forest"] .battle-event-caption {
   background: linear-gradient(transparent, #102017ee);
 }
-.battle-3d[data-encounter="forest"] .battle-scene-caption {
-  color: #d6ddbb;
-  text-shadow: 0 1px 5px #0c1812;
-}

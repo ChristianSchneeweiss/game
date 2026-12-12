@@ -1,16 +1,23 @@
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Group } from "three";
 import type { Entity } from "@loot-game/game/entity-types";
 import type { Stats, VisualCue } from "./timeline";
 import { Miniature, type MiniatureAssetResult } from "./miniature";
-import { miniatureFor } from "./visual-manifest";
-import { cueColor, hasSpellFeedback } from "./spell-appearance";
+import { MiniatureBase } from "./miniature-base";
+import { impactFraction, miniatureFor } from "./visual-manifest";
+import { meleeReach, recoilDistance, type Reaction } from "./combat-impact";
+import { hasSpellFeedback } from "./spell-appearance";
 import type { MiniatureAppearance } from "./miniature-appearance";
 
 type ActorProps = {
   entity: Entity;
   position: [number, number, number];
+  aim?: [number, number, number];
+  source?: [number, number, number];
+  reaction?: Reaction;
+  recovery: () => number;
+  cueProgress: () => number;
   asset: MiniatureAssetResult["asset"];
   appearance: MiniatureAppearance;
   stats?: Stats;
@@ -42,11 +49,18 @@ export function BattleActor({
   const definition = miniatureFor(entity);
   const dead = stats?.flags.dead;
   const legal = isLegal && !dead;
+  const path =
+    props.cue?.kind === "MOVE" &&
+    props.cue.casterId === entity.id &&
+    !props.reducedMotion &&
+    !dead
+      ? props.cue.path
+      : undefined;
+  const steps = Math.max(0, (path?.length ?? 0) - 1);
   const hit = props.impact && props.cue?.targetIds.includes(entity.id);
+  const struck = props.reaction && props.reaction.change < 0;
   const casting =
-    props.cue?.casterId === entity.id &&
-    props.cue.kind === "SPELL_CAST" &&
-    props.cue.style !== "effect";
+    props.cue?.casterId === entity.id && hasSpellFeedback(props.cue);
   const action = dead
     ? "death"
     : casting
@@ -55,9 +69,11 @@ export function BattleActor({
         : props.cue?.style === "heal" || props.cue?.style === "ward"
           ? "heal"
           : "cast"
-      : hit && (stats?.deltaHealth ?? 0) < 0
+      : struck
         ? "hit"
-        : "idle";
+        : steps && definition.clips.walk
+          ? "walk"
+          : "idle";
   const color = dead
     ? "#535652"
     : selected
@@ -65,35 +81,59 @@ export function BattleActor({
       : legal
         ? "#b3d7cf"
         : (stats?.team ?? entity.team) === "TEAM_A"
-          ? "#719ec0"
-          : "#c68873";
-  const elapsed = useRef(0);
-  useEffect(() => {
-    elapsed.current = 0;
-  }, [props.cueKey]);
-  useFrame((_, delta) => {
+          ? "#5fd7ff"
+          : "#ff7659";
+  useFrame(() => {
     if (placement.current) placement.current.position.set(...position);
-    elapsed.current +=
-      Math.min(delta, 0.1) * props.speed * (1000 / props.durationMs);
     if (!root.current) return;
-    root.current.position.x =
-      !props.reducedMotion && casting && props.cue?.style === "melee"
-        ? Math.sin(Math.min(elapsed.current, 1) * Math.PI) *
-          (entity.team === "TEAM_A" ? 0.7 : -0.7)
-        : 0;
+    const progress = poseProgress();
+    root.current.position.set(0, 0.2, 0);
+    if (path && steps && progress < 1) {
+      const index = Math.floor(progress * steps);
+      const from = path[index];
+      const to = path[index + 1];
+      root.current.rotation.y = Math.atan2(to.x - from.x, to.y - from.y);
+    } else if (casting && props.aim && !props.reducedMotion) {
+      const facing = definition.facing;
+      const aim = Math.atan2(
+        props.aim[0] - position[0],
+        props.aim[2] - position[2],
+      );
+      const turn = Math.atan2(Math.sin(aim - facing), Math.cos(aim - facing));
+      const weight = Math.min(1, progress * 5, (1 - progress) * 4);
+      root.current.rotation.y = facing + turn * weight;
+      if (props.cue?.style === "melee") {
+        const reach = meleeReach(progress);
+        root.current.position.x = Math.sin(aim) * reach;
+        root.current.position.z = Math.cos(aim) * reach;
+      }
+    } else {
+      root.current.rotation.y = definition.facing;
+    }
+    if (struck && props.source && !props.reducedMotion) {
+      const across = position[0] - props.source[0];
+      const depth = position[2] - props.source[2];
+      const distance = Math.hypot(across, depth);
+      if (distance > 0) {
+        const force = recoilDistance(
+          props.recovery(),
+          !!(props.reaction?.critical || props.reaction?.fallen),
+        );
+        root.current.position.x += (across / distance) * force;
+        root.current.position.z += (depth / distance) * force;
+      }
+    }
   });
+  function poseProgress() {
+    return casting && props.impact
+      ? impactFraction + (1 - impactFraction) * props.recovery()
+      : props.cueProgress();
+  }
   return (
     <group ref={placement} position={position}>
-      <mesh position={[0, 0.1, 0]} receiveShadow>
-        <cylinderGeometry args={[0.8, 0.9, 0.14, 32]} />
-        <meshStandardMaterial color="#222a29" roughness={0.9} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.18, 0]}>
-        <ringGeometry
-          args={[selected ? 0.84 : 0.78, selected ? 1 : 0.84, legal ? 6 : 48]}
-        />
-        <meshBasicMaterial color={color} />
-      </mesh>
+      <group position={[0, 0.18, 0]}>
+        <MiniatureBase color={color} selected={selected} legal={legal} />
+      </group>
       {active && (
         <mesh
           position={[0, definition.labelHeight + 0.22, 0]}
@@ -118,14 +158,13 @@ export function BattleActor({
             <meshBasicMaterial color="#ffdf9c" />
           </mesh>
         ))}
-      {hit && props.cue && !hasSpellFeedback(props.cue) && (
-        <mesh position={[0, 1.2, 0]}>
-          <sphereGeometry args={[0.9, 12, 8]} />
+      {hit && props.cue?.kind === "EFFECT_TRIGGER" && (
+        <mesh position={[0, 0.226, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.98, 1.062, 32]} />
           <meshBasicMaterial
-            color={cueColor(props.cue?.style)}
-            wireframe
+            color={props.cue.style === "heal" ? "#9ef0b7" : "#ffbd90"}
             transparent
-            opacity={0.45}
+            opacity={0.8}
           />
         </mesh>
       )}
@@ -140,11 +179,30 @@ export function BattleActor({
             appearance={appearance}
             definition={definition}
             action={action}
-            cueKey={dead ? "death" : casting || hit ? props.cueKey : action}
+            cueKey={
+              dead
+                ? "death"
+                : casting || hit || action === "walk"
+                  ? props.cueKey
+                  : action
+            }
             speed={props.speed}
-            durationMs={props.durationMs}
+            cueProgress={
+              casting || action === "walk" ? poseProgress : undefined
+            }
+            reactionProgress={
+              struck && (action === "hit" || action === "death")
+                ? props.recovery
+                : undefined
+            }
+            cueDurationMs={props.durationMs}
+            durationMs={
+              action === "walk"
+                ? (2 * props.durationMs) / steps
+                : props.durationMs
+            }
             reducedMotion={props.reducedMotion}
-            deathSettled={!!dead && (!hit || props.cue?.kind === "DEATH")}
+            deathSettled={!!dead && !props.reaction?.fallen}
           />
         ) : (
           <group rotation={[0, 0, dead ? Math.PI / 2 : 0]}>

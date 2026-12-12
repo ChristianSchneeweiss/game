@@ -14,7 +14,7 @@ function LibraryRoute() {
     <LibraryPage
       search={search}
       onSearchChange={(next) => {
-        void navigate({ search: next, replace: true });
+        void navigate({ search: next, replace: true, resetScroll: false });
       }}
     />
   );

@@ -84,6 +84,9 @@ async function commandCount(page, name) {
 
 try {
   const page = await open();
+  const sound = page.getByRole("button", { name: "Battle sound", exact: true });
+  assert.equal(await sound.getAttribute("aria-pressed"), "true");
+  await sound.click();
   await page.getByRole("button", { name: "Cards", exact: true }).click();
   const sizes = [
     [390, 844],
@@ -97,6 +100,9 @@ try {
   await page
     .getByRole("button", { name: "3D battlefield", exact: true })
     .click();
+  assert.equal(await sound.getAttribute("aria-pressed"), "false");
+  await sound.click();
+  console.log("PASS battle sound preference survives switching views");
   for (const [width, height] of sizes) {
     await readableSpells(page, "3d", width, height);
     const canvas = page.locator("canvas");
@@ -126,9 +132,17 @@ try {
       }
     }
   }
+  const viewport = page.locator(".battle-viewport");
+  const resting = await viewport.boundingBox();
+  await page.getByRole("button", { name: /^Basic Attack/ }).click();
+  await viewport.getByLabel("Spell tile colors").waitFor();
+  assert.deepEqual(await viewport.boundingBox(), resting);
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  assert.deepEqual(await viewport.boundingBox(), resting);
+  console.log("PASS aiming and cancelling keep the battle viewport stable");
   await page.setViewportSize({ width: 390, height: 844 });
   await page
-    .getByRole("button", { name: "Inspect Deshaun27", exact: true })
+    .getByRole("button", { name: /^Inspect Deshaun27 \d+ HP$/ })
     .click();
   await page
     .getByRole("heading", { name: "Entity inspector", exact: true })

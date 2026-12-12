@@ -2,7 +2,7 @@
 .armoury-bonuses dt {
   text-transform: capitalize;
 }
-.armoury .inventory-tabs {
+.armoury.inventory .inventory-tabs {
   flex-wrap: wrap;
   height: auto;
   gap: 0.25rem 1rem;
@@ -11,7 +11,47 @@
   flex-wrap: wrap;
 }
 .armoury-toolbar .inventory-search {
-  flex: 1 1 240px;
+  flex: 1 1 190px;
+}
+.armoury-toolbar .inventory-sort {
+  flex: 1 1 114px;
+  min-width: 0;
+}
+.armoury .inventory-index {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr));
+  gap: 0.7rem;
+}
+.armoury .inventory-row {
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1rem 0.5rem;
+  text-align: center;
+  border: 1px solid var(--rpg-line);
+  background: radial-gradient(ellipse at 50% 30%, #254e5c, #061421 75%);
+}
+.armoury .inventory-row:is(:hover, [data-selected="true"]) {
+  border-color: var(--rpg-gold);
+  background: radial-gradient(ellipse at 50% 25%, #735c35, #061421 77%);
+  box-shadow:
+    inset 0 0 0 3px #01081180,
+    inset 0 0 0 4px #dab97959;
+}
+.armoury .inventory-row-copy strong {
+  font-size: 1rem;
+}
+.armoury .inventory-row-copy > span {
+  justify-content: center;
+  gap: 0.3rem 0.5rem;
+  font-size: 0.81rem;
+}
+.armoury .inventory-row .expedition-equipment-icon {
+  width: 70px;
+  height: 70px;
+  box-shadow: 0 3px 15px #0007;
+}
+.armoury .inventory-index .armoury-status {
+  margin: auto 0 0;
+  font-size: 0.86rem;
 }
 .armoury .expedition-equipment-icon,
 .armoury-page .expedition-equipment-icon {
@@ -37,8 +77,8 @@
   color: var(--rpg-gold);
 }
 .armoury-page header > .expedition-equipment-icon {
-  width: 64px;
-  height: 64px;
+  width: 104px;
+  height: 104px;
   margin: 0 auto 1rem;
   box-shadow: 0 3px 10px #3b2b2430;
 }
@@ -100,17 +140,19 @@
     padding: 0.75rem;
   }
 }
-@media (min-width: 768px) and (max-width: 1023px) {
-  .armoury .inventory-row {
+@media (max-width: 480px) {
+  .armoury .inventory-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .armoury.inventory .inventory-tabs {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 0.3rem 0.65rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 0.6rem;
   }
-  .armoury .inventory-row > .expedition-equipment-icon {
-    grid-row: 1 / span 2;
-  }
-  .armoury-status {
-    grid-column: 2;
-    margin-left: 0;
+  .armoury.inventory .inventory-tabs .rpg-tab {
+    font-size: 0.9rem;
+    justify-content: space-between;
+    padding: 0.5rem 0.15rem;
   }
 }

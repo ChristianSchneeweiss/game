@@ -8,14 +8,17 @@ import {
   SignedIn,
   SignedOut,
   UserButton,
+  useUser,
 } from "@clerk/clerk-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Crown, LogIn, UserPlus } from "lucide-react";
 
 export default function Header() {
+  const { isSignedIn } = useUser();
   const { data: loot } = useQuery(
     trpc.getMyLoot.queryOptions(undefined, {
+      enabled: !!isSignedIn,
       staleTime: 60_000,
       refetchInterval: 60_000,
     }),

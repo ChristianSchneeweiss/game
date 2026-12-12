@@ -4,6 +4,7 @@ import type { ConditionDetail } from "./battle-effects";
 import { ConditionIcons } from "./condition-icons";
 import { entityLabel } from "./entity-label";
 import { miniatureFor } from "./visual-manifest";
+import type { CombatImpact } from "./combat-impact";
 
 type LabelProps = {
   participants: Entity[];
@@ -13,7 +14,7 @@ type LabelProps = {
   selected: string[];
   legal: string[];
   activeId?: string;
-  impact: boolean;
+  contact?: CombatImpact;
 };
 
 /** DOM labels remain separate from WebGL actors and are positioned by the camera. */
@@ -22,6 +23,11 @@ export function BattleLabels(props: LabelProps) {
     <div className="battle-label-layer">
       {props.participants.map((entity) => {
         const stats = props.stats.get(entity.id);
+        const reaction = props.contact?.targets.get(entity.id);
+        const health = stats?.health ?? 0;
+        const percent = (value: number) =>
+          `${Math.min(1, Math.max(0, value / Math.max(1, entity.maxHealth))) * 100}%`;
+        const label = entityLabel(entity, props.participants);
         const marker = stats?.flags.dead
           ? "✕ Fallen"
           : props.selected.includes(entity.id)
@@ -42,7 +48,11 @@ export function BattleLabels(props: LabelProps) {
               else props.labels.delete(entity.id);
             }}
             data-entity-label={entity.id}
+            data-team={stats?.team ?? entity.team}
             data-model={miniatureFor(entity).id}
+            data-contact={
+              reaction ? (reaction.change > 0 ? "heal" : "damage") : undefined
+            }
             data-state={
               stats?.flags.dead
                 ? "fallen"
@@ -54,13 +64,18 @@ export function BattleLabels(props: LabelProps) {
             }
           >
             <span>{marker}</span>
-            <strong>{entityLabel(entity, props.participants)}</strong>
+            <strong title={label}>
+              <span>{entity.name}</span>
+              {label.slice(entity.name.length)}
+            </strong>
             <div className="battle-actor-health">
-              <i
-                style={{
-                  width: `${Math.max(0, (stats?.health ?? 0) / entity.maxHealth) * 100}%`,
-                }}
-              />
+              <i style={{ width: percent(health) }} />
+              {reaction && reaction.change < 0 && (
+                <span
+                  className="battle-health-loss"
+                  style={{ width: percent(-reaction.change) }}
+                />
+              )}
             </div>
             <small>
               {stats?.health ?? 0} / {entity.maxHealth} HP
@@ -68,14 +83,19 @@ export function BattleLabels(props: LabelProps) {
             <ConditionIcons
               ids={stats?.activeEffects ?? []}
               details={props.conditions}
-              entityName={entityLabel(entity, props.participants)}
+              entityName={label}
             />
-            {props.impact && stats?.deltaHealth ? (
-              <b className={stats.deltaHealth > 0 ? "is-healing" : "is-damage"}>
-                {stats.deltaHealth > 0 ? "+" : ""}
-                {stats.deltaHealth}
+            {reaction && (
+              <b
+                className="battle-float"
+                data-critical={reaction.critical || undefined}
+              >
+                {reaction.critical && <span>Critical</span>}
+                {reaction.change > 0 ? "+" : "−"}
+                {Math.abs(reaction.change)}
+                {reaction.fallen && <span>Fallen</span>}
               </b>
-            ) : null}
+            )}
           </div>
         );
       })}

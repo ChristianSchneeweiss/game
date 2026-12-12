@@ -45,11 +45,7 @@ export function RunRewards({
   return (
     <section className="expedition-rewards" aria-label="Run rewards">
       <div className="expedition-section-heading">
-        <div>
-          <small>From the expedition</small>
-          <h2>Your spoils</h2>
-        </div>
-        <span>✦</span>
+        <h2>Your spoils</h2>
       </div>
       {pending ? (
         <p role="status">Securing your rewards and saving the party…</p>

@@ -155,11 +155,9 @@ export function CharacterAttributes({
               {remaining} {remaining === 1 ? "point" : "points"} available
             </span>
           }
-        >
-          Invest your points. Shape your next build.
-        </CharacterSectionHeading>
+        />
         <div className="character-attribute-list">
-          {coreAttributes.map(({ key, label, short, Icon }) => {
+          {coreAttributes.map(({ key, label, Icon }) => {
             const added = queued.filter((entry) => entry === key).length;
             return (
               <div className="character-attribute-row" key={key}>
@@ -167,7 +165,6 @@ export function CharacterAttributes({
                   <Icon size={20} strokeWidth={1.5} />
                 </span>
                 <div>
-                  <span className="character-eyebrow">{short}</span>
                   <h3>{label}</h3>
                 </div>
                 <div className="character-attribute-value">

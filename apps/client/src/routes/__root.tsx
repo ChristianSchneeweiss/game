@@ -1,5 +1,4 @@
 import Header from "@/components/header";
-import { GameToolbar } from "@/components/header-frame";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import Loader from "@/components/loader";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -24,11 +23,10 @@ function RootComponent() {
     select: (s) => s.isLoading,
   });
   return (
-    <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
-      <SidebarProvider data-game-shell>
-        <Header />
+    <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
+      <SidebarProvider defaultOpen={false} data-game-shell>
         <SidebarInset>
-          <GameToolbar />
+          <Header />
           <div data-game-content className="relative z-10">
             {isFetching && <Loader />}
             <Outlet />

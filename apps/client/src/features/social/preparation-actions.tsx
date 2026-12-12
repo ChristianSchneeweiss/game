@@ -34,7 +34,7 @@ export function CreateSharedPreparation({
   return (
     <>
       <button
-        className="rpg-button rpg-button-outline mb-3 w-full"
+        className="rpg-button rpg-button-outline mt-3 w-full"
         disabled={together.isPending}
         onClick={() => together.mutate({ key: dungeonKey, branching: true })}
       >

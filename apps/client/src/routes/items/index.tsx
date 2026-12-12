@@ -22,15 +22,13 @@ function RouteComponent() {
     (item) => item.kind === "equipment" && item.equippedBy !== null,
   ).length;
   return (
-    <RpgPage>
-      <div className="space-y-8">
+    <RpgPage className="collection-room item-room">
+      <div>
         <CollectionHeader
-          eyebrow="Your account collection"
-          title="The inventory"
-          description="Equipment, consumables, and materials shared by your characters. Manage gear from a character’s loadout."
+          title="Inventory"
           summary={[
             {
-              label: "Entries",
+              label: "Items",
               value: isLoading || isError ? "—" : ownedItems.length,
             },
             {
@@ -40,8 +38,8 @@ function RouteComponent() {
           ]}
           actions={
             <Button asChild variant="outline">
-              <Link to="/dungeons">
-                Find more items <ArrowRight className="size-4" />
+              <Link to="/loot">
+                Unclaimed loot <ArrowRight className="size-4" />
               </Link>
             </Button>
           }

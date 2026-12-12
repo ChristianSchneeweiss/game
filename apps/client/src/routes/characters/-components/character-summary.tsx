@@ -14,9 +14,6 @@ export function CharacterSummary({ character }: { character: Character }) {
   return (
     <aside className="character-summary" aria-label="Character overview">
       <div className="character-model-stage">
-        <span className="character-model-level">
-          Level <strong>{character.level}</strong>
-        </span>
         <EquipmentPreviewBoundary key={character.id}>
           <Suspense
             fallback={

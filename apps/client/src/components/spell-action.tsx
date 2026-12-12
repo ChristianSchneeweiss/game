@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { SkillIcon } from "./skill-icon";
 
 export function SpellAction({
@@ -18,24 +18,29 @@ export function SpellAction({
   metadata: ReactNode;
   inspection: ReactNode;
 }) {
+  const detailsId = useId();
   return (
     <div className="spell-action" data-selected={selected}>
-      <button
-        type="button"
-        className="spell-action-select"
-        aria-label={`Prepare ${name}`}
-        aria-pressed={selected}
-        disabled={disabled}
-        onClick={onSelect}
-      >
+      <div className="spell-action-trigger">
         <SkillIcon type={type} size={40} eager />
         <span className="spell-action-copy">
-          <span className="spell-action-name" title={name}>
+          <button
+            type="button"
+            className="spell-action-select"
+            title={name}
+            aria-label={`Prepare ${name}`}
+            aria-describedby={detailsId}
+            aria-pressed={selected}
+            disabled={disabled}
+            onClick={onSelect}
+          >
             {name}
+          </button>
+          <span id={detailsId} className="spell-action-meta">
+            {metadata}
           </span>
-          <span className="spell-action-meta">{metadata}</span>
         </span>
-      </button>
+      </div>
       {inspection}
     </div>
   );

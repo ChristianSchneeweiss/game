@@ -99,13 +99,12 @@ export function RouteOfferCard({
         type="button"
         onClick={onPreview}
         aria-pressed={selected}
-        aria-label={`Inspect ${encounter.name}`}
       >
         <Icon size={25} />
         <div>
           <small className="expedition-route-rarity">
             {encounter.rarity} encounter
-          </small>
+          </small>{" "}
           <h3>{encounter.name}</h3>
         </div>
       </button>

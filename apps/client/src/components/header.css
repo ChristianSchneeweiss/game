@@ -1,180 +1,226 @@
 [data-game-shell],
+[data-game-content],
+[data-slot="sidebar-inset"] {
+  min-width: 0;
+}
+[data-game-shell] [data-slot="sidebar-inset"] {
+  background: transparent;
+  padding-left: var(--game-rail);
+}
 [data-game-content] {
-  min-width: 0;
-}
-.game-sidebar {
-  border-color: var(--rpg-line);
-}
-.game-sidebar [data-sidebar="header"] {
-  padding: 2rem 1.2rem 0;
-}
-.game-header-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  color: var(--rpg-gold);
-  font: 500 0.9rem var(--rpg-font-display);
-  text-align: center;
-  letter-spacing: 0.1em;
-}
-.game-header-brand em {
-  font: italic 0.85em var(--rpg-font-body);
-  text-transform: none;
-}
-.game-header-brand strong {
-  display: block;
-  margin-top: 0.4rem;
-  font-weight: 600;
-  font-size: 1.35rem;
-  letter-spacing: 0.15em;
-}
-.sanctum-crest {
-  width: 54px;
-  height: 68px;
-  flex-shrink: 0;
-}
-.game-header-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin-block: 1rem;
-  color: var(--rpg-gold);
-}
-.game-header-divider::before,
-.game-header-divider::after {
-  content: "";
-  height: 1px;
   flex: 1;
-  background: var(--rpg-line);
 }
-[data-sidebar="group-label"] {
-  font-family: var(--rpg-font-display);
-  color: var(--rpg-text-faint);
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
-}
-.game-header-link[data-sidebar="menu-button"] {
-  height: auto;
-  min-height: 44px;
-  gap: 0.7rem;
-  padding: 0.8rem 0.75rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  color: var(--rpg-text-muted);
-  font: 0.875rem var(--rpg-font-body);
-}
-.game-header-link svg {
-  flex-shrink: 0;
-}
-.game-header-link:hover {
-  background: var(--rpg-selected);
-  color: var(--rpg-text-main);
-}
-.game-header-link.is-active[data-sidebar="menu-button"] {
-  border-color: var(--rpg-border-bronze);
-  box-shadow: inset 2px 0 var(--rpg-gold);
-  color: var(--rpg-gold);
-  background: var(--rpg-selected);
-}
-.game-nav-arrow {
-  display: none;
-  margin-left: auto;
-  font-size: 1.3rem;
-}
-.is-active .game-nav-arrow {
-  display: inline;
-}
-.game-header-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-  gap: 0.5rem;
-}
-.game-header-actions .game-header-action {
-  width: 100%;
-  min-height: 44px;
-  justify-content: flex-start;
-  font-size: 0.8rem;
-  padding-inline: 0.65rem;
-  white-space: nowrap;
-}
-.game-header-action-count {
-  flex-shrink: 0;
-  margin-left: auto;
-  min-width: 1.5rem;
-  padding-inline: 0.35rem;
-  border-radius: var(--radius);
-  color: var(--rpg-bg-0);
-  background: var(--rpg-gold);
-  font-variant-numeric: tabular-nums;
-}
-.game-header-account {
+.game-toolbar,
+.game-header-brand,
+.game-header-actions,
+.game-navigation,
+.game-navigation a {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-}
-.game-header-motto {
-  margin-top: 0.5rem;
-  padding-block: 1rem;
-  border-top: 1px solid var(--rpg-line);
-  color: var(--rpg-text-faint);
-  font-size: 0.8rem;
-  font-style: italic;
-  text-align: center;
 }
 .game-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 60px;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--rpg-line);
-  color: var(--rpg-text-faint);
-  font: 0.7rem var(--rpg-font-display);
-  letter-spacing: 0.09em;
-}
-.game-toolbar-ornament {
-  margin-left: auto;
+  position: relative;
+  z-index: 20;
+  padding: 0 clamp(0.35rem, 2vw, 2rem);
+  height: var(--game-bar);
+  flex: none;
   color: var(--rpg-gold);
+  background: linear-gradient(180deg, #040c11, #0b1c26f5);
+  border-bottom: 1px solid var(--rpg-line);
 }
-[data-collapsible="icon"] .game-header-brand > span,
-[data-collapsible="icon"] .game-header-divider,
-[data-collapsible="icon"] .game-header-motto {
-  display: none;
+.game-header-brand {
+  gap: 0.6rem;
+  margin-left: 0.35rem;
+  font: 600 0.95rem var(--rpg-font-display);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
-[data-collapsible="icon"] .sanctum-crest {
-  width: 28px;
-  height: 36px;
+.game-header-brand em {
+  font: italic 1em var(--rpg-font-body);
 }
-[data-collapsible="icon"] [data-sidebar="header"] {
-  padding: 1rem 0.5rem;
-}
-[data-collapsible="icon"] .game-header-link[data-sidebar="menu-button"] {
-  width: 44px !important;
-  height: 44px !important;
-  padding: 0.75rem !important;
-}
-[data-collapsible="icon"] .game-header-actions .game-header-action {
+.sanctum-crest {
   width: 44px;
-  justify-self: center;
-  justify-content: center;
-  padding: 0.5rem;
-  gap: 0;
+  filter: drop-shadow(0 0 8px #64ebe84d);
 }
-[data-collapsible="icon"] .game-header-action-label,
-[data-collapsible="icon"] .game-header-action-count {
+.game-toolbar > .game-navigation,
+.game-header-action-label {
   display: none;
 }
-[data-collapsible="icon"] .game-header-action svg {
-  width: 1rem;
-  height: 1rem;
+.game-navigation {
+  flex-direction: column;
+  align-items: stretch;
 }
-[data-mobile="true"] .game-header-brand {
-  padding-top: 1rem;
+.game-navigation a {
+  position: relative;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.3rem;
+  color: var(--rpg-text-muted);
+  font-weight: 500;
+  transition: color var(--rpg-motion);
 }
-[data-mobile="true"] .game-header-actions {
-  padding: 0.75rem;
+.game-navigation svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.55;
+}
+.game-navigation a:is(:hover, .is-active) {
+  color: #ffe3a2;
+  background: linear-gradient(90deg, transparent, var(--rpg-selected));
+  box-shadow: inset -2px 0 var(--rpg-gold);
+}
+.game-navigation .is-active::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  background: #ffe3a2;
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px #ffd383a3;
+}
+.game-header-actions {
+  margin-left: auto;
+}
+.game-toolbar .game-header-action,
+.game-header-account,
+.game-header-account button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #e9dcc2;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+.game-toolbar .game-header-action:hover,
+.game-header-account:hover {
+  color: var(--rpg-gold);
+  background: #263638;
+}
+.game-toolbar .game-header-action svg,
+.game-header-account svg {
+  width: 20px;
+  height: 20px;
+}
+.game-header-action-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 18px;
+  padding: 0 3px;
+  border: 1px solid #efbc81;
+  background: #902f21;
+  color: white;
+  font: 600 12px/16px var(--rpg-font-body);
+  border-radius: 100px;
+}
+.game-drawer {
+  padding: 3rem 1.2rem 1rem;
+  background:
+    linear-gradient(#061921b8, #050e15ef 65%),
+    url("/art/hall.webp") left center / cover;
+  overflow: auto;
+}
+.game-drawer h2 {
+  color: var(--rpg-gold);
+  text-align: center;
+}
+.game-drawer .sanctum-crest {
+  margin: 0 auto 0.6rem;
+  width: 62px;
+}
+.game-drawer .game-navigation a {
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--rpg-line);
+  font-size: 1.1rem;
+}
+[data-slot="sidebar-inset"]:has(.title-scene) .game-toolbar {
+  position: absolute;
+  inset: 0 0 auto;
+  justify-content: space-between;
+  background: transparent;
+  border: 0;
+  height: clamp(64px, 10svh, 94px);
+}
+.game-toolbar:has(+ [data-game-content] .title-scene) .game-header-brand {
+  display: none;
+}
+.game-toolbar:has(+ [data-game-content] .title-scene)
+  :is(.game-header-actions, [data-sidebar="trigger"]) {
+  background: #04111cde;
+  border-radius: 40px;
+  box-shadow: 0 0 0 1px #e4c3844a;
+}
+@media (max-width: 540px) {
+  .game-header-brand span {
+    display: none;
+  }
+}
+@media (min-width: 1024px) and (min-height: 620px) {
+  body:has([data-game-header]):not(:has(.title-scene)) {
+    --game-rail: 96px;
+    --game-bar: 0px;
+  }
+  [data-slot="sidebar-inset"]:not(:has(.title-scene)) .game-toolbar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--game-rail);
+    height: 100dvh;
+    flex-direction: column;
+    padding: 0.55rem 0;
+    border: 0;
+    background:
+      linear-gradient(180deg, #091f28ef, #030c15fa 45%, #0c202a),
+      url("/art/court.webp") left center / cover;
+    box-shadow:
+      inset -1px 0 #f7d49e45,
+      6px 0 24px #02070c55;
+  }
+  .game-toolbar:not(:has(+ [data-game-content] .title-scene)) {
+    .game-header-brand {
+      margin: 0;
+      order: -2;
+      padding: 0.25rem;
+    }
+    .sanctum-crest {
+      width: clamp(46px, 6.8vh, 64px);
+    }
+    .game-header-brand span,
+    .game-navigation a[aria-label="Home"] {
+      display: none;
+    }
+    .game-navigation {
+      display: flex;
+      width: 100%;
+      margin-block: auto;
+      order: -1;
+    }
+    .game-navigation a {
+      flex-direction: column;
+      justify-content: center;
+      font-size: 0.85rem;
+      height: clamp(58px, 9.2vh, 90px);
+      gap: 0.3rem;
+      outline-offset: -3px;
+    }
+    .game-navigation .is-active svg {
+      filter: drop-shadow(0 0 6px #ffc56575);
+    }
+    .game-header-actions {
+      width: 88px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 0;
+      padding-top: 0.3rem;
+      border-top: 1px solid var(--rpg-line);
+    }
+  }
 }

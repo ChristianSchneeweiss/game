@@ -1,9 +1,166 @@
 [
   {
-    "output": "Moss_Golem.glb",
-    "bytes": 128228,
-    "sha256": "44353cac8d6aebc20f189a68b3d4ff70f4b5af2064bdf168acc00935542dc0dc",
+    "output": "Ashen_Skeleton.glb",
+    "bytes": 300780,
+    "sha256": "9a42bce83976e5fa5535da3ef5a536bc743e4ea609b47478a198b738f09815e3",
     "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Barkhide_Shaman.glb",
+    "bytes": 353900,
+    "sha256": "7be0a5690f8c2c09d0bcf9862616b671b5c5d119c0e06a107076321d656a01e0",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Commander_Kelvaris.glb",
+    "bytes": 355292,
+    "sha256": "3ef841931fecaee547be3375793f4603a52a2177adb53c88ce691a6d82db4802",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Crypt_Crawler.glb",
+    "bytes": 266436,
+    "sha256": "6a3c40f800f62d4207445b0df4874076ff915f660371808f108a01893d14f492",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Elder_Treant.glb",
+    "bytes": 309968,
+    "sha256": "928fe52cade9796c4fe69035efd3e0211889d149c013ad6fc67bafab0cbc02fb",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Emberbound_Revenant.glb",
+    "bytes": 326860,
+    "sha256": "ec3304bfbd00c2823bc6fc81d0ceeacd3e7fea1556f60a1ab5f058c608ab7335",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Fishfolk_Scout.glb",
+    "bytes": 324552,
+    "sha256": "d719bb8c55cc696a83b9bc1cabeb44eef4007e57c6eb5f9784a99511fd5a0822",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Fishfolk_Shaman.glb",
+    "bytes": 430700,
+    "sha256": "b4c742e5b7da09ad841fae82728a9569c8ec010792522b7338f2286fef58850e",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Ghoul_Knight_Ivern.glb",
+    "bytes": 328528,
+    "sha256": "683a928e6c3ac3955ab2ceaa266a4faf50357f3fe11dabeba2eaf6c9028f0990",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Goblin.glb",
+    "bytes": 248908,
+    "sha256": "b5a23d8247d654f9523209a28b3bc2e8ecf172dfb8f3c61af8c037425d927e63",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Hollowed_Oakwarden.glb",
+    "bytes": 256912,
+    "sha256": "b6f14bb9b340a4f1233f8fe7c52226a890b4e62fa4f98df1455f4d1369ab7623",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Lurking_Flame_Wraith.glb",
+    "bytes": 143496,
+    "sha256": "f21ee661f3cc9c2f4a4d688dde870b30edbbffce01342ee3adecb4b571421d05",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Moss_Golem.glb",
+    "bytes": 389984,
+    "sha256": "f8fc8405d83ebecff226864be13e969caeab5084bc336aa02035e551fa273e9b",
+    "clips": [
+      "Walk",
       "Idle",
       "Attack",
       "Cast",
@@ -12,11 +169,116 @@
     ]
   },
   {
-    "output": "Water_Elemental.glb",
-    "bytes": 112360,
-    "sha256": "68eb8bc36d83e85591fb76a3100d99dfc44f544273fbec944d8a04f51213f6a3",
+    "output": "Rotting_Corpse.glb",
+    "bytes": 290796,
+    "sha256": "24b19491f96f347a7e1e2086899074588acda228b2220e2431ead6b611749956",
     "clips": [
       "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Skeleton_Grunt.glb",
+    "bytes": 285472,
+    "sha256": "9936d3aa1046ac6d856693c9ffd6ed16e11ab5fdb344f1679491780211923bea",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Sky_Serpent.glb",
+    "bytes": 197480,
+    "sha256": "7373e2a2a81c5322f89ddb5d619001c25bf85030f1facacfa3b2d623e6e9711e",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Skybolt_Wyvern.glb",
+    "bytes": 292860,
+    "sha256": "1f4650fd96b67d99a23e55d443c6ff841aa1ce5f543fb0de760660c4c9771c92",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Storm_Hatchling.glb",
+    "bytes": 278432,
+    "sha256": "f0b9fcf988241328c85aa191472c85d71b8cccfb2c15e49e0334d85b7d076031",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Thunder_Drake.glb",
+    "bytes": 271296,
+    "sha256": "c70d0ecb96cd2a5e308c73c0c77a6fd697590ecd633cde8caa6fa1e6dbb0e102",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Thundermaw.glb",
+    "bytes": 304312,
+    "sha256": "bf1f61e8fd6816ac7a6ef2826669740d8d56578f6ca01fdeb5668b6ac981af45",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Water_Elemental.glb",
+    "bytes": 260312,
+    "sha256": "6a3a6835f2d3cd0f1080e50fa948f9924c3f0db77d4dab14cd5065fa62f18a5d",
+    "clips": [
+      "Walk",
+      "Idle",
+      "Attack",
+      "Cast",
+      "Hit",
+      "Death"
+    ]
+  },
+  {
+    "output": "Wisp_of_Regret.glb",
+    "bytes": 123836,
+    "sha256": "39a10ec773939e21aff18d25b2d29ed23ac7afc20f275ed31f8a588aa617fc45",
+    "clips": [
+      "Idle",
+      "Walk",
       "Attack",
       "Cast",
       "Hit",

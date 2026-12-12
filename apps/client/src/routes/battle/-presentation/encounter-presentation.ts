@@ -12,7 +12,7 @@ export type EncounterPresentation = {
   location: string;
 };
 const encounters: Record<EncounterId, EncounterPresentation> = {
-  court: { id: "court", title: "The hollow court", location: "3D prototype" },
+  court: { id: "court", title: "The hollow court", location: "Sanctum ruins" },
   forest: {
     id: "forest",
     title: "The verdant hollow",

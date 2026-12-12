@@ -1,4 +1,6 @@
-import { RpgHero, RpgPage, RpgPanel } from "@/components/rpg-ui";
+import { RpgPanel } from "@/components/rpg-ui";
+import { CompanyPage } from "@/features/social/company-page";
+import "@/features/expedition/realm-scene.css";
 import { Button } from "@/components/ui/button";
 import {
   dungeonName,
@@ -40,88 +42,89 @@ function InvitationsPage() {
     (invitation) => invitation.recipient.id === userId,
   );
   return (
-    <RpgPage>
-      <div className="space-y-7">
-        <RpgHero
-          eyebrow="Messages from the trail"
-          title="Dungeon invitations"
-          description="A place at a friend's camp. Invitations last 24 hours, even while either player is away. The first friend to accept takes the guest place."
-        />
-        {respond.error ? (
-          <p role="alert" className="expedition-error">
-            {respond.error.message}
+    <CompanyPage title="Dungeon invitations">
+      <p className="rpg-copy">
+        Invitations last 24 hours. The first friend to accept joins the party.
+      </p>
+      {respond.error ? (
+        <p role="alert" className="expedition-error">
+          {respond.error.message}
+        </p>
+      ) : null}
+      {invitations.length === 0 ? (
+        <RpgPanel contentClassName="p-8 text-center">
+          <Mail className="mx-auto mb-3 text-[#c4aa77]" size={32} />
+          <h2 className="rpg-heading text-3xl">No invitations yet</h2>
+          <p className="rpg-copy mt-3">
+            Your invitations will be waiting here when a friend calls.
           </p>
-        ) : null}
-        {invitations.length === 0 ? (
-          <RpgPanel contentClassName="p-8 text-center">
-            <Mail className="mx-auto mb-3 text-[#c4aa77]" size={32} />
-            <h2 className="rpg-heading text-3xl">No invitations yet</h2>
-            <p className="rpg-copy mt-3">
-              Your invitations will be waiting here when a friend calls.
-            </p>
-            <Button asChild variant="outline" className="mt-5">
-              <Link to="/friends">Your friends</Link>
-            </Button>
-          </RpgPanel>
-        ) : (
-          <div className="grid gap-5 md:grid-cols-2">
-            {invitations.map((invitation) => (
-              <RpgPanel key={invitation.id} contentClassName="space-y-4 p-6">
-                <p className="rpg-title text-xs text-(--rpg-text-faint)">
-                  {invitation.sender.username} invites you
-                </p>
-                <h2 className="rpg-heading text-3xl">
-                  {dungeonName(invitation.dungeonKey)}
-                </h2>
-                <p className="rpg-copy text-sm">
-                  {invitation.status === "pending"
-                    ? `Available until ${new Date(invitation.expiresAt).toLocaleString()}`
-                    : invitation.status === "accepted"
-                      ? "Accepted · Your preparation is saved."
-                      : `Invitation ${invitation.status}. This invitation is no longer available.`}
-                </p>
-                {invitation.status === "pending" ? (
-                  <div className="flex flex-wrap gap-3">
-                    <Button
-                      variant="relic"
-                      disabled={respond.isPending}
-                      onClick={() =>
-                        respond.mutate({
-                          invitationId: invitation.id,
-                          accept: true,
-                        })
-                      }
-                    >
-                      Accept invitation
-                    </Button>
-                    <Button
-                      variant="outline"
-                      disabled={respond.isPending}
-                      onClick={() =>
-                        respond.mutate({
-                          invitationId: invitation.id,
-                          accept: false,
-                        })
-                      }
-                    >
-                      Decline
-                    </Button>
-                  </div>
-                ) : invitation.status === "accepted" ? (
-                  <Button asChild variant="outline">
-                    <Link
-                      to="/dungeons/company/$id"
-                      params={{ id: invitation.lobbyId }}
-                    >
-                      Open preparation →
-                    </Link>
+          <Button asChild variant="outline" className="mt-5">
+            <Link to="/friends">Your friends</Link>
+          </Button>
+        </RpgPanel>
+      ) : (
+        <div className="company-invitations">
+          {invitations.map((invitation) => (
+            <RpgPanel key={invitation.id} contentClassName="space-y-4 p-6">
+              <span
+                className="realm-scene"
+                data-realm={invitation.dungeonKey}
+                aria-hidden="true"
+              />
+              <p className="company-sender">
+                {invitation.sender.username} invites you
+              </p>
+              <h2 className="rpg-heading text-3xl">
+                {dungeonName(invitation.dungeonKey)}
+              </h2>
+              <p className="rpg-copy text-sm">
+                {invitation.status === "pending"
+                  ? `Available until ${new Date(invitation.expiresAt).toLocaleString()}`
+                  : invitation.status === "accepted"
+                    ? "Accepted · Your preparation is saved."
+                    : `Invitation ${invitation.status}. This invitation is no longer available.`}
+              </p>
+              {invitation.status === "pending" ? (
+                <div className="flex flex-wrap gap-3">
+                  <Button
+                    variant="relic"
+                    disabled={respond.isPending}
+                    onClick={() =>
+                      respond.mutate({
+                        invitationId: invitation.id,
+                        accept: true,
+                      })
+                    }
+                  >
+                    Accept invitation
                   </Button>
-                ) : null}
-              </RpgPanel>
-            ))}
-          </div>
-        )}
-      </div>
-    </RpgPage>
+                  <Button
+                    variant="outline"
+                    disabled={respond.isPending}
+                    onClick={() =>
+                      respond.mutate({
+                        invitationId: invitation.id,
+                        accept: false,
+                      })
+                    }
+                  >
+                    Decline
+                  </Button>
+                </div>
+              ) : invitation.status === "accepted" ? (
+                <Button asChild variant="outline">
+                  <Link
+                    to="/dungeons/company/$id"
+                    params={{ id: invitation.lobbyId }}
+                  >
+                    Open preparation →
+                  </Link>
+                </Button>
+              ) : null}
+            </RpgPanel>
+          ))}
+        </div>
+      )}
+    </CompanyPage>
   );
 }

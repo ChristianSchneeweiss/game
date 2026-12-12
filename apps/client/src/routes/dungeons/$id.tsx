@@ -1,7 +1,11 @@
 import { queryClient, trpc } from "@/utils/trpc";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { PartyCard, WaveTrail } from "@/features/expedition/run-ui";
+import {
+  ExpeditionTitle,
+  PartyCard,
+  WaveTrail,
+} from "@/features/expedition/run-ui";
 import { runCopy } from "@/features/expedition/run-info";
 import { RunDeparture } from "@/features/expedition/run-departure";
 import { RoutePlanner } from "@/features/expedition/route-planner";
@@ -56,17 +60,13 @@ function DungeonRun() {
         <Link className="expedition-back" to="/dungeons">
           ← All expeditions
         </Link>
-        <header className="expedition-title">
-          <div>
-            <p className="expedition-eyebrow">{copy.eyebrow}</p>
-            <h1>{copy.title}</h1>
-            <p>{copy.description}</p>
-          </div>
-          <span className="expedition-seal" aria-hidden="true">
-            {run.cleared ? "✓" : String(run.round + 1).padStart(2, "0")}
-            <small>{run.cleared ? "CLEARED" : "WAVE"}</small>
-          </span>
-        </header>
+        <ExpeditionTitle
+          realm={run.key}
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+        >
+          {copy.description}
+        </ExpeditionTitle>
         {run.route ? (
           <RoutePlanner key={`${run.id}:${run.round}`} run={run} />
         ) : (
@@ -82,27 +82,26 @@ function DungeonRun() {
         <div className="expedition-layout">
           <section>
             <div className="expedition-section-heading">
-              <div>
-                <small>The company</small>
-                <h2>Your party</h2>
-              </div>
-              <span>{run.playerTeam.length} adventurers</span>
+              <h2>Your party</h2>
+              {lastBattle && (
+                <Link
+                  className="expedition-text-link"
+                  to="/battle/finished/$id"
+                  params={{ id: lastBattle.battleId }}
+                >
+                  Review wave {lastBattle.round + 1} & rewards →
+                </Link>
+              )}
             </div>
             <div className="expedition-roster">
               {run.playerTeam.map((character) => (
-                <PartyCard key={character.id} character={character} />
+                <PartyCard
+                  key={character.id}
+                  character={character}
+                  party={run.playerTeam}
+                />
               ))}
             </div>
-            {lastBattle && (
-              <Link
-                className="expedition-text-link"
-                to="/battle/finished/$id"
-                params={{ id: lastBattle.battleId }}
-              >
-                Review wave {lastBattle.round + 1} & rewards →
-              </Link>
-            )}
-            <RunRewards rewards={run.loot} />
           </section>
           {run.shared ? (
             <SharedRunDeparture
@@ -122,6 +121,7 @@ function DungeonRun() {
             />
           )}
         </div>
+        <RunRewards rewards={run.loot} />
       </div>
     </main>
   );

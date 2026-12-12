@@ -1,30 +1,35 @@
+.collection-room,
+.library-page {
+  min-height: calc(100dvh - var(--game-bar));
+  background: linear-gradient(180deg, #010b17af, transparent 36%, #030f1a33);
+}
+.collection-room .rpg-shell {
+  max-width: 1120px;
+}
+.spellbook-room .rpg-shell {
+  max-width: 1000px;
+}
+.collection-room .rpg-shell,
+.library-page .rpg-shell {
+  padding-top: clamp(0rem, 3vh, 3rem);
+}
 .collection-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem 3rem;
-  padding-bottom: 1.75rem;
-  border-bottom: 1px solid var(--rpg-border-bronze);
-}
-.collection-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--rpg-gold);
-  font-size: 0.7rem;
+  gap: 0.7rem;
+  margin-bottom: 1.35rem;
+  text-shadow: 0 2px 6px #000;
 }
 .collection-header h1 {
-  margin: 0.65rem 0;
-  font-size: clamp(1.8rem, 3vw, 2.8rem);
-}
-.collection-header .rpg-copy {
-  max-width: 38rem;
-  line-height: 1.6;
+  font: 500 clamp(1.8rem, 3vw, 2.8rem)/1.2 var(--rpg-font-display);
 }
 .collection-header-aside {
-  display: grid;
-  gap: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
 }
 .collection-totals {
   display: flex;
@@ -40,7 +45,7 @@
   color: var(--rpg-text-muted);
 }
 .collection-totals dd {
-  font-size: 1.65rem;
+  font-size: 1.25rem;
   color: var(--rpg-gold);
   font-variant-numeric: tabular-nums;
 }
@@ -48,6 +53,78 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   gap: 1rem;
+}
+.loot-room {
+  display: grid;
+  align-items: center;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #030c1c92 42% 60%,
+    transparent
+  );
+}
+.loot-room .rpg-shell {
+  max-width: 960px;
+}
+.loot-room .rpg-shell:has(.reward-bundle:only-child, .rpg-empty-state) {
+  max-width: 560px;
+}
+.loot-room .reward-bundle {
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+  background:
+    linear-gradient(130deg, #b8974b19, transparent 25%), var(--rpg-panel-stone);
+  border: 1px solid var(--rpg-border-bronze);
+  box-shadow:
+    inset 0 0 0 5px #06141b,
+    inset 0 0 0 6px var(--rpg-line),
+    var(--rpg-shadow-deep);
+}
+.loot-room .reward-bundle h2 {
+  font: 500 1.2rem var(--rpg-font-body);
+  color: var(--rpg-gold);
+}
+.loot-room .reward-entry strong {
+  font-size: 1.12rem;
+}
+.reward-entry > .expedition-equipment-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.loot-room .reward-entry small {
+  font-size: 0.875rem;
+}
+.loot-room .reward-bundle-meta {
+  padding: 0.4rem 0;
+}
+@media (max-width: 767px) {
+  .collection-room,
+  .library-page {
+    padding: 1.25rem 0.8rem 2rem;
+  }
+  .collection-room .rpg-shell,
+  .library-page .rpg-shell {
+    padding: 0;
+  }
+  .collection-header-aside {
+    gap: 0.5rem;
+  }
+  .collection-header {
+    margin-bottom: 1rem;
+  }
+  .collection-header-aside:has(.rpg-button) .collection-totals {
+    display: none;
+  }
+  .collection-totals {
+    font-size: 0.9rem;
+    gap: 0.9rem;
+  }
+  .collection-totals dd {
+    font-size: 1rem;
+  }
 }
 .collection-entry {
   border: 1px solid var(--rpg-border-bronze);
@@ -153,6 +230,7 @@
   color: var(--rpg-text-muted);
 }
 .rpg-reading-surface {
+  --rpg-focus: #694212;
   color: var(--rpg-ink);
   background:
     linear-gradient(90deg, #6a502730, transparent 16px),

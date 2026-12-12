@@ -1,10 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import {
-  prepSearch,
-  runPhase,
-  waveName,
-  type DungeonRunData,
-} from "./run-info";
+import { EnemyPortrait } from "@/components/game-art";
+import { prepSearch, runPhase, type DungeonRunData } from "./run-info";
 
 type Props = {
   run: DungeonRunData;
@@ -14,22 +10,23 @@ type Props = {
 };
 export function RunDeparture({ run, onFight, pending, error }: Props) {
   const phase = runPhase(run);
-  const ended = phase === "cleared" || phase === "fallen";
+  const ended =
+    phase === "cleared" || phase === "fallen" || phase === "abandoned";
   const enemies = run.actualEnemies[run.round] ?? [];
   return (
     <aside className="expedition-departure">
-      <small>{ended ? "The next chapter" : "Beyond this clearing"}</small>
-      <h2>
-        {ended ? "Return with a new plan." : waveName(run.key, run.round)}
-      </h2>
+      <h2>{ended ? "The next chapter" : "Opponents"}</h2>
       {!ended && (
         <ul className="expedition-enemies">
           {enemies.map((enemy) => (
             <li key={enemy.id}>
-              <strong>{enemy.name}</strong>
-              <span>
-                {enemy.health} HP · {enemy.mana} MP
-              </span>
+              <EnemyPortrait type={enemy.type} />
+              <div>
+                <strong>{enemy.name}</strong>
+                <span>
+                  {enemy.health} HP · {enemy.mana} MP
+                </span>
+              </div>
             </li>
           ))}
         </ul>
@@ -60,7 +57,7 @@ function RunAction({ run, onFight, pending }: Omit<Props, "error">) {
         Resume battle →
       </Link>
     );
-  if (phase === "cleared" || phase === "fallen")
+  if (phase === "cleared" || phase === "fallen" || phase === "abandoned")
     return (
       <Link
         className="rpg-button rpg-button-primary expedition-button"

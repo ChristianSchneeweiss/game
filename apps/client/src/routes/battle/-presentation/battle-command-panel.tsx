@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ItemIcon } from "@/components/item-icon";
+import { ActorPortrait } from "@/components/game-art";
+import { Sparkles } from "lucide-react";
 import type { BattleSession } from "../-hooks/use-battle";
 import type { Stats } from "./timeline";
 import { SkillIcon } from "../../../components/skill-icon";
@@ -26,10 +28,46 @@ export function BattleCommandPanel({
   );
   const description =
     selected && session.spellDescription.get(selected.config.id);
-  const spellText = description?.text ?? "Loading spell details…";
+  const spellText =
+    description?.text.replace(/\d+\.\d{5,}/g, (value) =>
+      String(Number(Number(value).toPrecision(12))),
+    ) ?? "Loading spell details…";
   const mana = actor ? (stats.get(actor.id)?.mana ?? actor.mana) : 0;
+  const health = actor ? (stats.get(actor.id)?.health ?? actor.health) : 0;
   return (
     <div className="battle-command-panel" data-compact={compact || undefined}>
+      {compact && actor && (
+        <div className="battle-combatant">
+          <div className="battle-combatant-portrait">
+            <ActorPortrait actor={actor} participants={session.participants} />
+          </div>
+          <div>
+            <strong>{actor.name}</strong>
+            <div className="battle-resource">
+              <span>HP</span>
+              <progress
+                aria-label="Health"
+                value={health}
+                max={Math.max(actor.maxHealth, 1)}
+              />
+              <span>
+                {Math.ceil(health)} / {actor.maxHealth}
+              </span>
+            </div>
+            <div className="battle-resource">
+              <span>MP</span>
+              <progress
+                aria-label="Mana"
+                value={mana}
+                max={Math.max(actor.maxMana, 1)}
+              />
+              <span>
+                {Math.ceil(mana)} / {actor.maxMana}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
       {session.tactical && <TacticalActions session={session} />}
       <div className="battle-command-title">
         <span className="battle-eyebrow">
@@ -60,7 +98,7 @@ export function BattleCommandPanel({
             >
               <SkillIcon
                 type={spell.config.type}
-                size={compact ? 32 : 40}
+                size={compact ? 36 : 40}
                 eager
               />
               <span className="battle-spell-text">
@@ -106,15 +144,18 @@ export function BattleCommandPanel({
           ))}
         </div>
       )}
-      <div className="battle-cast-row">
+      <div className="battle-cast-row" data-prepared={!!selected}>
         <div className="battle-prepared-action">
-          <div className="battle-prepared-heading">
-            <span className="battle-eyebrow">Prepared action</span>
-            <span className="battle-current-mana">{mana} mana available</span>
-          </div>
+          {selected && (
+            <div className="battle-prepared-heading">
+              <span className="battle-eyebrow">Prepared spell</span>
+              <span className="battle-current-mana">{mana} mana available</span>
+            </div>
+          )}
           {selected ? (
             <>
               <div className="battle-prepared-name">
+                <SkillIcon type={selected.config.type} size={38} eager />
                 <strong>{selected.config.name}</strong>
                 {!compact && (
                   <span>
@@ -132,8 +173,8 @@ export function BattleCommandPanel({
                 </span>{" "}
                 {targetNames ||
                   (session.validTargets
-                    ? "Choose a legal target"
-                    : "Requesting legal targets…")}
+                    ? "Choose a highlighted target"
+                    : "Finding targets…")}
               </p>
               {compact ? (
                 <>
@@ -173,30 +214,33 @@ export function BattleCommandPanel({
             </>
           ) : (
             <p className="battle-prepare-hint">
-              {compact
-                ? "Choose a spell to see its reach on the battlefield."
-                : "Choose a skill, review its effect and targets, then Cast."}
+              <Sparkles size={24} aria-hidden="true" />
+              <strong>{session.canChoose ? "Choose a spell" : status}</strong>
+              {session.canChoose &&
+                "Select a spell to see its reach and available targets."}
             </p>
           )}
         </div>
-        <div className="battle-commit-buttons">
-          <Button
-            variant="default"
-            className="battle-cast-button"
-            onClick={session.castSpell}
-            disabled={!session.canCast}
-            aria-busy={session.pending}
-          >
-            {session.pending ? "Casting…" : "Cast"}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={session.cancelSpell}
-            disabled={!session.activeSpell || session.pending}
-          >
-            Cancel
-          </Button>
-        </div>
+        {selected && (
+          <div className="battle-commit-buttons">
+            <Button
+              variant="default"
+              className="battle-cast-button"
+              onClick={session.castSpell}
+              disabled={!session.canCast}
+              aria-busy={session.pending}
+            >
+              {session.pending ? "Casting…" : "Cast"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={session.cancelSpell}
+              disabled={!session.activeSpell || session.pending}
+            >
+              Cancel
+            </Button>
+          </div>
+        )}
       </div>
       {session.error && (
         <p

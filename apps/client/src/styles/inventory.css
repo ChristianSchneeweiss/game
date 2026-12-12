@@ -1,7 +1,12 @@
 .inventory {
   min-width: 0;
+  background:
+    linear-gradient(125deg, #17485956, transparent 32%), var(--rpg-panel-stone);
+  border-block: 1px solid var(--rpg-border-bronze);
+  box-shadow: var(--rpg-shadow-deep);
+  padding: 0 clamp(1rem, 2vw, 2rem) clamp(1rem, 2vw, 2rem);
 }
-.inventory-tabs {
+.inventory .inventory-tabs {
   display: flex;
   padding: 0;
   gap: 1.5rem;
@@ -19,8 +24,8 @@
   border-bottom: 2px solid transparent;
   padding: 0.9rem 0.25rem;
   background: transparent;
-  font-family: var(--rpg-font-display);
-  font-size: 0.95rem;
+  font-family: var(--rpg-font-body);
+  font-size: 1.05rem;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -35,7 +40,7 @@
 .inventory-toolbar {
   display: flex;
   gap: 0.75rem;
-  padding-top: 1.5rem;
+  padding-top: 1rem;
 }
 .inventory-search {
   position: relative;
@@ -60,8 +65,8 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  margin: 1.2rem 0 0.8rem;
-  font-size: 0.8rem;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
   color: var(--rpg-text-muted);
 }
 .inventory-index-heading p > span,
@@ -69,21 +74,19 @@
   color: var(--rpg-text-faint);
 }
 .inventory-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.85fr);
-  align-items: start;
-  gap: 1.5rem;
+  display: contents;
 }
 .inventory-index {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 0.6rem;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 .inventory-index > div {
   min-width: 0;
 }
 .inventory-row {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
@@ -91,9 +94,10 @@
   min-height: 80px;
   min-width: 0;
   gap: 0.85rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--rpg-line);
-  background: var(--rpg-panel-stone);
+  padding: 0.75rem;
+  border-block: 1px solid transparent;
+  border-bottom-color: var(--rpg-line);
+  background: transparent;
   text-align: left;
   cursor: pointer;
   transition:
@@ -104,19 +108,35 @@
   background: var(--rpg-selected);
   border-color: var(--rpg-border-bronze);
 }
-.inventory-row[aria-pressed="true"] {
+.inventory-row[data-selected="true"] {
   border-color: var(--rpg-border-gold);
-  background:
-    linear-gradient(100deg, #cdb47414, transparent), var(--rpg-panel-stone);
+  background: linear-gradient(100deg, #cca4512e, transparent);
   box-shadow: inset 3px 0 var(--rpg-gold);
 }
 .inventory-row-copy {
   flex: 1;
   min-width: 0;
 }
+.inventory-row-copy button {
+  text-align: inherit;
+  width: 100%;
+}
+.inventory-row-copy button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.inventory-row:has(button:focus-visible) {
+  outline: 2px solid var(--rpg-focus);
+  outline-offset: -2px;
+}
+.inventory-row-copy button:focus-visible {
+  outline: none;
+}
 .inventory-row-copy strong {
   display: block;
-  font: 500 0.95rem/1.45 var(--rpg-font-display);
+  font: 600 1.1rem/1.25 var(--rpg-font-body);
   color: var(--rpg-text-main);
   overflow-wrap: anywhere;
 }
@@ -125,7 +145,7 @@
   flex-wrap: wrap;
   gap: 0.15rem 0.8rem;
   margin-top: 0.35rem;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--rpg-text-muted);
 }
 .inventory-quantity {
@@ -136,8 +156,11 @@
 }
 .inventory-reading {
   position: sticky;
-  top: 5rem;
+  top: 1rem;
   min-width: 0;
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: start;
 }
 .inventory-page {
   padding: clamp(1.25rem, 2vw, 2rem);
@@ -152,7 +175,7 @@
   justify-content: center;
   gap: 0.5rem;
   margin-bottom: 1rem;
-  font: 0.7rem var(--rpg-font-display);
+  font: 600 0.8rem var(--rpg-font-display);
   letter-spacing: 0.08em;
   color: var(--rpg-ink-muted);
 }
@@ -173,8 +196,8 @@
 .inventory-page-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin-top: 1.6rem;
-  padding: 1rem 0;
+  margin-top: 1rem;
+  padding: 0.65rem 0;
   border-block: 1px solid var(--rpg-paper-line);
   text-align: center;
 }
@@ -183,7 +206,7 @@
 }
 .inventory-page-stats dt,
 .inventory-targeting h3 {
-  font: 0.7rem var(--rpg-font-display);
+  font: 600 0.8rem var(--rpg-font-display);
   color: var(--rpg-ink-muted);
 }
 .inventory-page-stats dd {
@@ -192,13 +215,13 @@
   color: var(--rpg-ink);
 }
 .inventory-description {
-  margin: 1.5rem 0;
+  margin: 1rem 0;
   font-size: 1rem;
   line-height: 1.85;
   white-space: pre-line;
 }
 .inventory-targeting {
-  margin: 1.5rem 0;
+  margin: 1rem 0;
 }
 .inventory-targeting p {
   margin-top: 0.5rem;
@@ -206,10 +229,10 @@
   line-height: 1.6;
 }
 .inventory-page footer {
-  margin-top: 1.75rem;
-  padding-top: 1rem;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
   border-top: 1px solid var(--rpg-paper-line);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--rpg-ink-muted);
 }
 .inventory-page footer a {
@@ -218,6 +241,7 @@
   gap: 0.5rem;
   min-height: 44px;
   margin-top: 0.5rem;
+  margin-right: 1rem;
   color: var(--rpg-ink-gold);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -243,34 +267,67 @@
 .inventory-dialog > button {
   color: var(--rpg-ink);
 }
-@media (min-width: 1280px) {
-  .inventory-layout {
-    grid-template-columns: minmax(0, 1fr) 22rem;
+@media (min-width: 768px) {
+  .inventory-collection:has(.inventory-reading),
+  .armoury [role="tabpanel"]:has(.inventory-reading) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 45%);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(1rem, 2vw, 2rem);
   }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  .inventory-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1rem;
+  .inventory-reading {
+    margin: 1.25rem 0 0;
+  }
+  .inventory-index {
+    max-height: max(380px, calc(100dvh - 340px));
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 4px;
   }
   .inventory-row {
-    padding: 0.7rem;
-    gap: 0.6rem;
-    flex-wrap: wrap;
+    outline-offset: -2px;
   }
-  .inventory-quantity {
-    margin-left: auto;
+  .spellbook-room .inventory {
+    border: 5px double #95744b;
+    padding: 0 1.4rem 1.5rem;
+    border-radius: 14px 5px 5px 14px;
+    background: linear-gradient(110deg, #12445755, transparent 30%), #061622f5;
+    box-shadow:
+      inset 0 0 0 6px #07111b,
+      inset 0 0 0 7px #debb7338,
+      0 6px 0 #45311e,
+      0 10px 0 #1c1211,
+      var(--rpg-shadow-deep);
+  }
+  .spellbook-room .inventory-collection:has(.inventory-reading) {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 49%);
+  }
+  .spellbook-room .inventory-page {
+    box-shadow:
+      inset 12px 0 24px #6b411f30,
+      inset 0 0 0 8px #f1e4ba80,
+      inset 0 0 0 9px var(--rpg-paper-line),
+      3px 4px #a59273,
+      5px 7px #776047;
+    border-radius: 4px 12px 6px 3px;
+  }
+  .inventory-sort {
+    width: 8rem;
   }
 }
 @media (max-width: 767px) {
   .inventory-layout {
     display: block;
   }
-  .inventory-tabs {
-    gap: 1.25rem;
+  .inventory {
+    padding-inline: 0.65rem;
+  }
+  .inventory .inventory-tabs {
+    gap: 0.5rem;
+    justify-content: space-around;
   }
   .inventory-tabs .rpg-tab {
-    font-size: 0.85rem;
+    font-size: 0.975rem;
   }
   .inventory-toolbar {
     flex-wrap: wrap;
@@ -287,5 +344,11 @@
   .inventory-index-heading p > span {
     display: block;
     margin-top: 0.3rem;
+  }
+  .inventory-page {
+    padding: 1.35rem;
+  }
+  .inventory-row {
+    padding: 0.6rem;
   }
 }

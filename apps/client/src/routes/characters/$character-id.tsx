@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { EQUIPMENT_SLOTS } from "@loot-game/game/items/equipment/equipment-slots";
+import type { EquipmentSlot } from "@loot-game/game/items/equipment/equipment";
 import { useUser } from "@clerk/clerk-react";
 import { CharacterAiControl } from "./-components/character-ai-control";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useRef } from "react";
 import {
   ChartNoAxesColumnIncreasing,
   Flag,
@@ -31,6 +33,12 @@ import { RenameDialog } from "./-components/rename-dialog";
 import "./characters.css";
 
 export const Route = createFileRoute("/characters/$character-id")({
+  validateSearch: (
+    search,
+  ): { tab?: CharacterDetailTab; slot?: EquipmentSlot } => ({
+    tab: tabs.find(({ value }) => value === search.tab)?.value,
+    slot: EQUIPMENT_SLOTS.find((slot) => slot === search.slot),
+  }),
   component: RouteComponent,
 });
 const tabs = [
@@ -44,7 +52,9 @@ type CharacterDetailTab = (typeof tabs)[number]["value"];
 function RouteComponent() {
   const { user } = useUser();
   const { "character-id": characterId } = Route.useParams();
-  const [selectedTab, setActiveTab] = useState<CharacterDetailTab>("stats");
+  const { tab: selectedTab = "stats", slot } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const build = useRef<HTMLDivElement>(null);
   const characterQuery = useQuery(
     trpc.character.getCharacter.queryOptions(
       { id: characterId },
@@ -127,33 +137,34 @@ function RouteComponent() {
 
   return (
     <RpgPage className="character-page">
-      <RpgBackLink to="/characters">Back to roster</RpgBackLink>
       <header className="character-page-heading character-detail-heading">
         <div>
-          <p className="character-eyebrow">
-            Character sheet <span aria-hidden="true">/</span> Level{" "}
-            {character.level}
-          </p>
+          <RpgBackLink to="/characters" search={{ hero: character.id }}>
+            Characters
+          </RpgBackLink>
           <div className="character-name-heading">
             <h1>{character.name}</h1>
             <RenameDialog character={character} />
+            <span>Level {character.level}</span>
           </div>
         </div>
-        <span className="character-detail-caption">
-          Every build tells a story.
-        </span>
       </header>
-      <div
-        className="character-detail-layout"
-        data-equipment={activeTab === "equipment"}
-      >
+      <div ref={build} className="character-detail-layout" data-tab={activeTab}>
         {activeTab !== "equipment" && (
           <CharacterSummary character={character} />
         )}
         <Tabs
           className="character-workspace"
           value={activeTab}
-          onValueChange={(value) => setActiveTab(value as CharacterDetailTab)}
+          onValueChange={(value) => {
+            if (build.current && build.current.getBoundingClientRect().top < 0)
+              build.current.scrollIntoView({ block: "start" });
+            void navigate({
+              search: { tab: value as CharacterDetailTab },
+              replace: true,
+              resetScroll: false,
+            });
+          }}
         >
           <TabsList
             aria-label="Character build"
@@ -177,9 +188,10 @@ function RouteComponent() {
             ) : activeTab === "equipment" ? (
               <div className="space-y-6">
                 <EquipmentLoadout
-                  key={character.id}
+                  key={`${character.id}-${slot ?? "WEAPON"}`}
                   character={character}
                   party={[character]}
+                  initialSlot={slot}
                 />
                 <ConsumableLoadout
                   key={`supplies:${character.id}`}

@@ -1,5 +1,25 @@
 import type { DisplayFrame, VisualCue } from "./timeline";
 
+export function playbackPhase() {
+  let elapsed = 0;
+  let started = 0;
+  let rate = 0;
+  const progress = () =>
+    Math.min(1, elapsed + (performance.now() - started) * rate);
+  return {
+    progress,
+    start(duration: number) {
+      started = performance.now();
+      rate = duration > 0 ? 1 / duration : 0;
+      return duration * (1 - elapsed);
+    },
+    pause() {
+      elapsed = progress();
+      rate = 0;
+    },
+  };
+}
+
 export function isBookkeeping(frame?: DisplayFrame) {
   return (
     frame?.cue?.kind === "REGEN" ||

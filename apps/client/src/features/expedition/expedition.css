@@ -1,3 +1,5 @@
+@import "./realm-scene.css";
+
 .expedition {
   --exp-paper: var(--rpg-text-main);
   --exp-dim: var(--rpg-text-muted);
@@ -5,762 +7,739 @@
   --exp-line: var(--rpg-line);
   --exp-filled: var(--rpg-success);
   --exp-empty: var(--rpg-warning);
-  min-height: calc(100vh - 90px);
   color: var(--exp-paper);
-  background: transparent;
-  font-family: var(--rpg-font-body);
-  padding: 2rem var(--rpg-page-gutter) 4rem;
+  overflow-wrap: anywhere;
   min-width: 0;
+}
+main.expedition {
+  min-height: calc(100svh - var(--game-bar));
+  padding: 0 var(--rpg-page-gutter) 3rem;
+  background: linear-gradient(180deg, #06152236, #05101ae8);
 }
 .expedition-shell {
-  min-width: 0;
-  max-width: 1300px;
-  margin: 0 auto;
+  max-width: 1270px;
+  margin: auto;
+}
+.expedition-shell > * + * {
+  margin-top: clamp(1rem, 2.8vh, 1.8rem);
+}
+.expedition-back,
+.expedition-text-link,
+.expedition-replay-toggle,
+.edit-loadout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--rpg-gold);
+  font-size: 0.95rem;
 }
 .expedition-back {
-  min-height: 44px;
-  display: inline-block;
   color: var(--exp-dim);
-  font-size: 12px;
-  padding: 8px 0;
+  min-height: clamp(44px, 6vh, 64px);
 }
-.expedition a:hover {
-  color: #fff5d8;
-}
-.expedition-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 28px;
-  padding: 34px 0 32px;
-}
-.expedition-eyebrow,
-.expedition small,
-.expedition-feature small {
-  text-transform: uppercase;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.17em;
-  color: var(--exp-dim, #adb7a1);
+.expedition
+  :is(
+    .expedition-back,
+    .expedition-text-link,
+    .expedition-replay-toggle,
+    .edit-loadout
+  ):hover {
+  color: var(--exp-paper);
 }
 .expedition h1,
 .expedition h2,
-.expedition h3,
-.expedition-feature strong {
-  font-family: var(--rpg-font-display);
-  font-weight: 400;
+.expedition h3 {
+  font: 500 clamp(1.3rem, 1.8vw, 1.65rem)/1.2 var(--rpg-font-display);
+  letter-spacing: -0.02em;
 }
 .expedition h1 {
-  font-size: clamp(28px, 3vw, 42px);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  margin: 13px 0 16px;
+  font-size: clamp(1.65rem, 3vw, 2.8rem);
+  margin: 0.28rem 0 0.45rem;
+}
+.expedition h3 {
+  font-size: clamp(1.12rem, 1.6vw, 1.35rem);
+}
+.expedition small,
+.expedition-eyebrow {
+  color: var(--exp-dim);
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+}
+.expedition-title {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(110deg, #081b28, #122935);
+  padding: clamp(1.2rem, 2.3vw, 2rem);
+  border-block: 1px solid var(--rpg-border-bronze);
+  margin-top: 0;
+}
+.expedition-title .realm-scene {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 59%;
+  aspect-ratio: 1.75;
+  min-height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #0003 23%, black 62%);
+}
+.expedition-title > div {
+  max-width: min(55%, 38rem);
+  text-shadow: 0 2px 6px #000;
 }
 .expedition-title p:last-child {
-  max-width: 710px;
-  line-height: 1.8;
+  line-height: 1.45;
   color: var(--exp-dim);
-  font-size: 14px;
+  font-size: clamp(0.94rem, 1.25vw, 1.1rem);
 }
-.expedition-seal {
-  width: 100px;
-  height: 100px;
-  flex-shrink: 0;
-  border: 1px solid #b1ba984d;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font:
-    38px var(--rpg-font-body),
-    serif;
+.expedition-title .expedition-eyebrow {
+  font: 600 0.85rem var(--rpg-font-display);
   color: var(--exp-gold);
-  outline: 1px solid #b1ba9824;
-  outline-offset: 7px;
+  letter-spacing: 0.06em;
 }
-.expedition-seal small {
-  margin-top: 8px;
-  font:
-    9px var(--rpg-font-body),
-    sans-serif;
-  letter-spacing: 0.2em;
+.expedition-title[data-outcome] h1 {
+  font-size: clamp(2.4rem, 4.6vw, 4.4rem);
+  color: var(--exp-gold);
+}
+.expedition-title[data-outcome="defeat"] {
+  background: linear-gradient(120deg, #25131e, #471d24);
+}
+.expedition-title[data-outcome="defeat"] h1 {
+  color: #ffd2bb;
+}
+.expedition-title[data-outcome="defeat"] .realm-scene {
+  filter: saturate(0.55) sepia(0.35) brightness(0.77);
 }
 .expedition-trail {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  list-style: none;
-  padding: 24px 0 32px;
-  margin: 0 0 32px;
-  border-block: 1px solid var(--exp-line);
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  row-gap: 1rem;
 }
 .expedition-trail li {
   position: relative;
-  padding: 0 16px 0 0;
+  flex: 1 1 120px;
+  min-width: 0;
 }
-.expedition-trail li::before {
+.expedition-trail li:not(:last-child)::after {
   content: "";
-  height: 1px;
-  background: var(--exp-line);
-  left: 38px;
-  right: 0;
-  top: 18px;
   position: absolute;
+  z-index: 0;
+  inset: 1.55rem calc(-50% + 1.85rem) auto calc(50% + 1.85rem);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--exp-line),
+    var(--rpg-border-gold),
+    var(--exp-line)
+  );
+  pointer-events: none;
 }
-.expedition-trail li:last-child::before {
-  display: none;
+.expedition-trail button {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  text-align: center;
+  padding: 0.2rem;
 }
-.expedition-station {
+.wave-portrait {
+  position: relative;
   display: grid;
   place-items: center;
-  height: 36px;
-  width: 36px;
-  border: 1px solid var(--exp-line);
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 1px solid var(--rpg-border-bronze);
   border-radius: 50%;
-  color: #889c89;
-  font:
-    13px var(--rpg-font-body),
-    serif;
-  margin-bottom: 16px;
+  background: var(--rpg-bg-0);
+  transition: transform var(--rpg-motion);
+}
+.wave-portrait .game-art {
+  border-radius: 50%;
+}
+.wave-portrait b {
+  position: absolute;
+  bottom: -0.15rem;
+  right: -0.35rem;
+  font-size: 0.76rem;
+  line-height: 1.3rem;
+  font-weight: 600;
+  min-width: 1.3rem;
+  border-radius: 1rem;
+  background: #102431;
+  box-shadow: 0 0 0 1px var(--rpg-border-bronze);
 }
 .expedition-trail strong {
-  font:
-    18px var(--rpg-font-body),
-    serif;
   display: block;
-  margin: 7px 0;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 500;
 }
-.expedition-trail p {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--exp-dim);
+.expedition-trail [data-state="complete"] .wave-portrait b {
+  background: #235038;
+}
+.expedition-trail [data-state="current"],
+.expedition-trail [data-state="current"] small,
+.expedition-trail button:is(:hover, [aria-expanded="true"]) {
+  color: var(--exp-gold);
+}
+.expedition-trail [data-state="current"] .wave-portrait,
+.expedition-trail button:is(:hover, [aria-expanded="true"]) .wave-portrait {
+  border-color: var(--exp-gold);
+  box-shadow:
+    0 0 0 3px #f6c37320,
+    0 0 25px #efa53c42;
+  transform: translateY(-2px);
+}
+.expedition-scout,
+.expedition-scout > span {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   text-transform: capitalize;
 }
-.expedition-trail [data-state="current"] .expedition-station {
-  border-color: var(--exp-gold);
+.expedition-scout {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 0.8rem;
+  margin-top: 0.75rem;
+  gap: 1rem;
+  background: var(--rpg-panel-stone);
+}
+.expedition-scout strong {
   color: var(--exp-gold);
-  box-shadow: 0 0 24px #d7c68e15;
 }
-.expedition-trail [data-state="current"] strong,
-.expedition-trail [data-state="current"] small {
-  color: var(--exp-gold);
-}
-.expedition-trail [data-state="complete"] .expedition-station {
-  background: #314d39;
-  color: #c3deb0;
-}
-.expedition-trail [data-state="ahead"] {
-  opacity: 0.55;
+.expedition-scout .game-art {
+  width: 2rem;
+  height: 2rem;
 }
 .expedition-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.9fr);
-  gap: 42px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+  gap: clamp(1.3rem, 3.8vw, 4.25rem);
   align-items: start;
 }
 .expedition-layout > *,
 .expedition-prep-side > * {
   min-width: 0;
 }
-.expedition h2 {
-  font-size: 31px;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  margin-top: 7px;
-}
-.expedition h3 {
-  font-size: 23px;
-  line-height: 1.2;
-}
-.expedition-section-heading {
+.expedition-section-heading,
+.expedition-slot-heading {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
 }
-.expedition-section-heading > span {
-  color: var(--exp-dim);
-  font-size: 12px;
-  white-space: nowrap;
+.expedition-muted,
+.expedition-departure > p,
+.expedition-error {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--rpg-text-muted);
+  margin: 0.7rem 0;
 }
-.expedition-muted {
-  color: var(--exp-dim);
-  font-size: 12px;
-  line-height: 1.8;
-  margin: 12px 0;
+.expedition .expedition-error,
+.expedition-error {
+  color: var(--rpg-danger);
 }
 .expedition-roster {
   display: grid;
-  gap: 14px;
-  margin-top: 22px;
+  gap: 0.65rem;
+  container-type: inline-size;
 }
 .expedition-hero-card {
-  border: 1px solid var(--rpg-border-bronze);
-  background: var(--rpg-panel-stone);
-  padding: 20px;
+  position: relative;
+  background: linear-gradient(110deg, var(--rpg-panel-stone), #091b26ba);
+  padding: 0.95rem 1.2rem 0.2rem;
+  border-left: 2px solid var(--rpg-border-bronze);
 }
 .expedition-hero-card[data-selected="true"] {
-  border-color: #75cc9860;
-  background: #75cc9809;
+  border-color: var(--exp-gold);
+  background: linear-gradient(100deg, #233c41e3, #0a1c29f0 60%);
 }
-.expedition-hero-heading {
+.expedition-hero-heading,
+.expedition-card-actions,
+.party-spell-strip {
   display: flex;
-  gap: 14px;
   align-items: center;
-}
-.expedition-hero-heading h3 {
-  margin-top: 4px;
-  overflow-wrap: anywhere;
+  gap: 0.8rem;
 }
 .expedition-monogram {
-  display: grid;
-  place-items: center;
-  border: 1px solid #a7b49b45;
-  height: 48px;
-  width: 44px;
+  height: 3.75rem;
+  width: 3.75rem;
   flex-shrink: 0;
-  font:
-    26px var(--rpg-font-body),
-    serif;
-  color: var(--exp-gold);
-  background: #8a9d6812;
+  border: 1px solid var(--rpg-border-gold);
+  border-radius: 50%;
+  overflow: hidden;
 }
 .expedition-select {
   margin-left: auto;
-  border: 1px solid #abbf8244;
-  padding: 8px 12px;
-  font-size: 12px;
-  white-space: nowrap;
+  flex-shrink: 0;
 }
 .expedition-select[aria-pressed="true"] {
   color: var(--exp-filled);
-  border-color: #75cc9870;
-  background: #75cc9818;
-}
-.expedition .expedition-slot-status {
-  color: var(--exp-filled);
-  background: #75cc9815;
-  border: 1px solid #75cc9840;
-  padding: 5px 8px;
-  font-size: 12px;
-  line-height: 1.4;
-  white-space: normal;
-}
-.expedition .expedition-slot-status[data-empty="true"] {
-  color: var(--exp-empty);
-  background: #e5ad5112;
-  border-color: #e5ad5150;
-}
-.expedition-party-spells {
-  border-top: 1px solid var(--exp-line);
-  padding-top: 14px;
-}
-.expedition-equipment-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border: 1px solid var(--exp-line);
-  color: var(--exp-gold);
-  background: #d7c68e09;
-}
-.expedition-party-gear {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  padding: 0 0 16px;
-}
-.expedition-party-gear > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
-.expedition-party-gear small {
-  display: block;
-  font-size: 12px;
-  margin-bottom: 4px;
-}
-.expedition-slot-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.expedition-slot-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  list-style: none;
-  padding: 0;
-}
-.expedition-slot-grid li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #75cc9845;
-  background: #75cc980c;
-}
-.expedition-slot-grid li > div {
-  min-width: 0;
-}
-.expedition-slot-grid small,
-.expedition-spell[data-equipped="true"] .expedition-spell-state {
-  display: block;
-  color: var(--exp-filled);
-  font-size: 12px;
-  letter-spacing: 0.09em;
-  margin-bottom: 5px;
-}
-.expedition-slot-grid strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.expedition-slot-grid [data-empty="true"],
-.expedition-empty-spell {
-  border: 1px dashed #e5ad5180;
-  background: #e5ad5108;
-  color: var(--exp-empty);
-}
-.expedition-slot-grid [data-empty="true"] small,
-.expedition-empty-spell small {
-  color: var(--exp-empty);
-}
-.expedition-empty-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  font-size: 24px;
-  font-weight: 300;
-  border: 1px dashed #e5ad5150;
-  color: var(--exp-empty);
-}
-.expedition-basic-attack {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--exp-dim);
-}
-.expedition-basic-attack > span:last-child {
-  font-size: 12px;
-}
-.expedition-prep-readiness,
-.expedition-loadout-notice {
-  border: 1px solid #75cc9840;
-  border-left: 3px solid var(--exp-filled);
-  background: #75cc980c;
-  color: var(--exp-filled);
-  padding: 13px 14px;
-  margin: 16px 0;
-  font-size: 12px;
-  line-height: 1.7;
-}
-.expedition-prep-readiness[data-empty="true"],
-.expedition-loadout-notice[data-empty="true"] {
-  border-color: #e5ad5150;
-  border-left-color: var(--exp-empty);
-  background: #e5ad510a;
-  color: var(--exp-empty);
-}
-.expedition-prep-readiness strong {
-  font-weight: 600;
-}
-.expedition-prep-readiness p {
-  margin-top: 6px;
-}
-.expedition-prep-readiness .expedition-muted {
-  font-size: 12px;
-  margin-bottom: 0;
-}
-.expedition-tab-slots {
-  display: block;
-  color: var(--exp-filled);
-  margin-top: 6px;
-  font-size: 12px;
-}
-.expedition-tab-slots[data-empty="true"] {
-  color: var(--exp-empty);
+  background: #75cc9810;
+  border-color: #75cc9860;
+  opacity: 1;
 }
 .expedition-resources {
   display: grid;
-  gap: 14px;
-  font-size: 13px;
-  color: #b6cba7;
-  padding: 17px 0 13px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.3rem;
+  padding: 0.65rem 0;
 }
-.expedition-resources > span:last-child {
-  color: #a6bbd4;
-}
-.expedition-resources small {
-  letter-spacing: 0.07em;
-  font-size: 12px;
-}
-.expedition-skills {
-  display: flex;
+.expedition-resources > div > div:first-child {
+  margin-bottom: 0.25rem;
   flex-wrap: wrap;
-  gap: 10px 18px;
-  padding-top: 12px;
-  border-top: 1px solid var(--exp-line);
+  gap: 0.15rem;
 }
-.expedition-skills > span {
+.expedition-resources .font-mono {
+  font-family: var(--rpg-font-numeric);
+  font-size: 1rem;
+}
+.expedition-resources .rpg-meter {
+  padding: 0;
+  border: 0;
+  background: #020c15;
+}
+.expedition-resources > div:first-child .rpg-title {
+  color: var(--rpg-health);
+}
+.expedition-resources > div:last-child .rpg-title {
+  color: var(--rpg-mana);
+}
+.expedition-card-actions {
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 0.5rem;
+  padding-right: 7.25rem;
+  flex-wrap: wrap;
+}
+.party-spell-strip {
+  gap: 0.4rem;
+}
+.expedition-party-details {
+  margin-top: -44px;
+}
+.expedition-party-details summary {
+  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12px;
-}
-.expedition-departure {
-  border: 1px solid var(--rpg-border-bronze);
-  border-top: 2px solid var(--rpg-gold);
-  background: var(--rpg-panel-stone);
-  padding: 26px;
-}
-.expedition-departure h2 {
-  font-size: 34px;
-  margin: 10px 0 15px;
-}
-.expedition-departure > p {
-  font-size: 13px;
+  justify-content: flex-end;
+  width: max-content;
+  max-width: 100%;
+  margin-left: auto;
+  gap: 0.5rem;
+  min-height: 44px;
   color: var(--exp-dim);
-  line-height: 1.8;
-  margin: 14px 0;
 }
-.expedition-button {
-  display: flex;
-}
-.expedition .expedition-button {
-  width: 100%;
-}
-.expedition button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.expedition button:focus-visible,
-.expedition a:focus-visible,
-.expedition summary:focus-visible {
-  outline: 2px solid #e7d79e;
-  outline-offset: 4px;
-}
-.expedition-enemies {
-  list-style: none;
-  margin: 20px 0;
-}
-.expedition-enemies li {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--exp-line);
-}
-.expedition-enemies strong {
-  display: block;
-  font-weight: 500;
-  text-transform: capitalize;
-  font-size: 13px;
-}
-.expedition-enemies span {
-  display: block;
-  font-size: 12px;
-  color: var(--exp-dim);
-  margin-top: 5px;
-}
-.expedition-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 26px;
-  border-bottom: 1px solid var(--exp-line);
-}
-.expedition-tabs button {
-  font-size: 12px;
-  padding: 10px 13px;
-  border-bottom: 2px solid transparent;
-}
-.expedition-tabs [aria-pressed="true"] {
+.expedition-party-details summary:hover {
   color: var(--exp-gold);
-  border-color: var(--exp-gold);
 }
-.expedition-loadout {
-  padding-top: 22px;
+.expedition-party-details[open] summary svg {
+  transform: rotate(180deg);
 }
+.expedition-party-gear,
+.expedition-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.expedition-party-gear {
+  padding: 1rem 0;
+}
+.expedition-party-gear > span,
+.expedition-slot-grid li,
+.expedition-basic-attack,
+.expedition-empty-spell,
 .expedition-spell {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 0;
+  gap: 0.6rem;
+  font-size: 0.95rem;
+}
+.expedition-equipment-icon,
+.expedition-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--rpg-line);
+  color: var(--rpg-gold);
+  background: #d7c68e09;
+}
+.expedition-empty-icon {
+  border-style: dashed;
+  font-size: 1.4rem;
+}
+.expedition-party-spells {
+  padding: 1rem 0;
+  border-top: 1px solid var(--exp-line);
+}
+.expedition-party-gear small,
+.expedition-slot-grid small,
+.expedition-empty-spell small,
+.expedition-spell-state {
+  display: block;
+  font-size: 0.82rem;
+}
+.expedition-basic-attack {
+  margin-top: 0.8rem;
+  flex-wrap: wrap;
+  color: var(--exp-dim);
+}
+.expedition-departure {
+  padding: clamp(1.1rem, 2vw, 2rem);
+  border-block: 1px solid var(--rpg-border-bronze);
+  background: linear-gradient(140deg, #193643ed, #071723f2 78%);
+  box-shadow: var(--rpg-shadow-panel);
+}
+.expedition-shell > .expedition-departure {
+  max-width: 38rem;
+  margin: 6vh auto;
+}
+.expedition-departure h2 {
+  margin: 0.3rem 0 0.8rem;
+}
+.expedition-button {
+  display: flex;
+  width: 100%;
+}
+.expedition .expedition-button {
+  min-height: 48px;
+  font-size: 1rem;
+}
+.expedition button:disabled {
+  cursor: not-allowed;
+}
+.expedition button:disabled:not(.expedition-select) {
+  opacity: 0.62;
+}
+.expedition-slot-status,
+.expedition-prep-readiness,
+.expedition-loadout-notice,
+.expedition-spell[data-equipped="true"] small {
+  color: var(--rpg-success);
+}
+.expedition-slot-status[data-empty="true"],
+.expedition-prep-readiness[data-empty="true"],
+.expedition-loadout-notice[data-empty="true"],
+.expedition-slot-grid [data-empty="true"] small {
+  color: var(--rpg-warning);
+}
+.expedition-prep-readiness,
+.expedition-loadout-notice {
+  background: #03101c5e;
+  padding: 0.7rem 1rem;
+  line-height: 1.5;
+  font-size: 0.94rem;
+  margin: 1rem 0;
+}
+.expedition-prep-readiness .expedition-muted {
+  margin: 0.35rem 0 0;
+}
+.company-readiness > div,
+.expedition-enemies li {
+  padding: 0.85rem 0;
+  border-block-start: 1px solid var(--exp-line);
+}
+.expedition-enemies {
+  margin: 1rem 0;
+}
+.expedition-enemies li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.expedition-enemies .game-art {
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+}
+.expedition-enemies strong {
+  display: block;
+  font-size: 1.12rem;
+  text-transform: capitalize;
+}
+.expedition-enemies div span {
+  font-size: 0.92rem;
+  color: var(--exp-dim);
+}
+.build-workshop {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0.85rem;
+  max-width: 66rem;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  background: var(--rpg-bg-1);
+}
+.build-workshop > h2 {
+  padding-right: 2rem;
+  text-transform: none;
+}
+.build-workshop-panel {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem;
+  container-type: inline-size;
+}
+.build-workshop .expedition-build-tabs {
+  margin: 0;
+}
+.build-workshop .expedition-build-tabs button {
+  font-size: 1rem;
+}
+.build-workshop .expedition-equipment {
+  padding: 0;
+}
+.expedition-empty-spell,
+.expedition-spell {
+  padding: 0.75rem 0;
   border-bottom: 1px solid var(--exp-line);
 }
 .expedition-spell > div {
   flex: 1;
   min-width: 0;
 }
-.expedition-spell strong {
-  text-transform: capitalize;
-  font-weight: 500;
-  font-size: 12px;
-}
-.expedition-spell p {
-  font-size: 12px;
-  line-height: 1.6;
+.expedition-spell p,
+.expedition-empty-spell p {
+  font-size: 0.9rem;
   color: var(--exp-dim);
-  margin-top: 5px;
 }
 .expedition-spell button {
-  padding: 7px 9px;
+  min-height: 44px;
+  padding: 0 0.6rem;
   border: 1px solid var(--exp-line);
-  font-size: 12px;
-}
-.expedition-spell[data-equipped="true"] {
-  border: 1px solid #75cc9840;
-  border-left: 3px solid #75cc98;
-  background: #75cc980e;
-  padding: 14px 12px;
-  margin-bottom: 9px;
-}
-.expedition-spell[data-equipped="true"] button {
-  border-color: #75cc9840;
-  color: var(--exp-filled);
-}
-.expedition-spell[data-equipped="false"] .expedition-spell-state {
-  display: block;
-  color: var(--exp-dim);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  margin-bottom: 5px;
-}
-.expedition-spell[data-equipped="false"] button:not(:disabled) {
-  color: var(--exp-filled);
-  border-color: #75cc9870;
-  background: #75cc9815;
-}
-.expedition-empty-spell {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-  margin-bottom: 9px;
-}
-.expedition-empty-spell strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 500;
-  margin-top: 5px;
-}
-.expedition-empty-spell p {
-  color: var(--exp-dim);
-  font-size: 12px;
-  margin-top: 5px;
+  color: var(--exp-gold);
 }
 .expedition-collection summary {
   cursor: pointer;
-  padding: 16px 0;
-  font-size: 12px;
+  padding: 1rem 0;
   color: var(--exp-gold);
-}
-.expedition-collection .expedition-spell-list {
-  max-height: 440px;
-  overflow: auto;
-  padding-right: 8px;
 }
 .expedition-rewards {
-  margin-top: 32px;
-  padding-top: 24px;
   border-top: 1px solid var(--exp-line);
+  padding-top: 1.2rem;
+  margin-top: 1.5rem;
 }
 .expedition-reward-bundle {
-  border: 1px solid var(--exp-line);
-  padding: 18px;
-  margin-top: 14px;
-}
-.expedition-drop {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  margin-bottom: 18px;
-}
-.expedition-drop strong {
-  display: block;
-  text-transform: capitalize;
-  font:
-    22px var(--rpg-font-body),
-    serif;
-  margin-top: 4px;
-}
-.expedition-error {
-  color: #f2bcb0;
-  font-size: 12px;
-  line-height: 1.6;
-  margin: 14px 0;
-}
-.expedition-text-link {
-  display: inline-block;
-  padding: 20px 0 0;
-  color: var(--exp-gold);
-  font-size: 12px;
-}
-.expedition-feature {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding: 28px 34px;
-  background: radial-gradient(ellipse at 20% 0%, #39513a, #14261e);
-  color: #eee7d1;
-  border: 1px solid #b7bc6a55;
-}
-.expedition-feature > span:first-child {
+  padding: 1rem;
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.7rem;
+  align-items: center;
+  margin-top: 0.8rem;
+  background: var(--rpg-panel-stone);
 }
-.expedition-feature strong {
-  font-size: 36px;
-  line-height: 1.15;
-}
-.expedition-feature > span:first-child > span {
-  font-size: 13px;
-  color: #afbea4;
+.expedition-reward-bundle .reward-entry {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .expedition-battle-nav {
-  background: #14221b;
-  border-bottom: 1px solid #bbc18e30;
-  color: #c4cbb9;
+  background: var(--rpg-bg-1);
+  border-bottom: 1px solid var(--rpg-line);
+  color: var(--rpg-text-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px 28px;
-  font-size: 12px;
+  gap: 0.6rem;
+  padding: 0.55rem 1.5rem;
+  font-size: 0.9rem;
 }
 .expedition-result-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-block: 1px solid var(--exp-line);
-  margin: 28px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--exp-line);
+  text-align: center;
 }
-.expedition-result-stats > div {
-  padding: 22px 0;
+.expedition-result-stats > div + div {
+  border-left: 1px solid var(--exp-line);
 }
 .expedition-result-stats strong {
-  font:
-    32px var(--rpg-font-body),
-    serif;
   display: block;
-  margin-top: 9px;
+  margin-top: 0.25rem;
+  font: 500 clamp(1.5rem, 2.5vw, 2rem)/1.2 var(--rpg-font-numeric);
   color: var(--exp-gold);
-}
-.expedition-result-party {
-  display: grid;
-  gap: 12px;
 }
 .expedition-result-hero {
   display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 17px 0;
-  border-bottom: 1px solid var(--exp-line);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.4rem;
+  background: linear-gradient(90deg, var(--rpg-panel-stone), #122f3a5e);
+}
+.expedition-result-hero .game-art {
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 50%;
+  flex: none;
+}
+.expedition-result-hero[data-fallen="true"] .game-art {
+  filter: saturate(0.4);
 }
 .expedition-result-hero strong {
-  font:
-    21px var(--rpg-font-body),
-    serif;
+  font-size: 1.15rem;
 }
 .expedition-result-hero p {
   color: var(--exp-dim);
-  font-size: 12px;
-  margin-top: 7px;
+  font-size: 0.95rem;
 }
-.expedition-result-hero > span {
+.expedition-result-hero > span:last-child {
   color: var(--exp-gold);
-  font-size: 13px;
+  margin-left: auto;
+  white-space: nowrap;
 }
-.expedition-replay-toggle {
-  padding: 16px 0;
-  font-size: 12px;
-  color: var(--exp-gold);
+.expedition-departure .expedition-replay-toggle {
+  width: 100%;
+  margin-top: 0.65rem;
 }
-@media (max-width: 900px) {
-  .expedition {
-    padding-inline: 22px;
+.result-replay {
+  min-height: calc(100svh - var(--game-bar));
+  background: var(--rpg-bg-0);
+}
+.result-replay .expedition-replay-toggle {
+  margin-inline: var(--rpg-page-gutter);
+}
+@container (min-width:810px) {
+  .build-workshop-panel .expedition-equipment {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0 1.5rem;
+    align-items: start;
   }
-  .expedition-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+  .build-workshop-panel .expedition-gear-preview {
+    grid-area: 1/1/5/2;
   }
-  .expedition-trail strong {
-    font-size: 15px;
+  .build-workshop-panel .expedition-equipment-stats {
+    grid-column: 1;
+    grid-row: 5;
   }
-  .expedition-trail p {
-    display: none;
-  }
-  .expedition-feature {
-    flex-direction: column;
-    align-items: stretch;
+  .build-workshop-panel
+    .expedition-equipment
+    > :not(.expedition-gear-preview, .expedition-equipment-stats) {
+    grid-column: 2;
   }
 }
-@media (max-width: 560px) {
-  .expedition {
-    padding: 18px 16px 50px;
+@container (max-width:415px) {
+  .expedition-hero-card {
+    padding: 0.75rem 0.8rem 0.1rem;
   }
-  .expedition-seal {
-    display: none;
+  .expedition-hero-heading {
+    gap: 0.55rem;
   }
-  .expedition-title {
-    padding-top: 24px;
+  .expedition-monogram {
+    width: 2.8rem;
+    height: 2.8rem;
   }
-  .expedition-trail {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+  .expedition-resources {
+    gap: 0.8rem;
   }
-  .expedition-trail li {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+  .expedition-card-actions {
     padding: 0;
   }
-  .expedition-trail li::before {
-    left: 17px;
-    top: 37px;
-    height: 24px;
-    width: 1px;
+  .expedition-card-actions:has(.edit-loadout) {
+    display: block;
   }
-  .expedition-trail strong {
-    margin: 3px 0;
-    font-size: 16px;
+  .expedition-card-actions:has(.edit-loadout) .party-spell-strip {
+    min-height: 30px;
   }
-  .expedition-station {
-    margin: 0;
-    flex-shrink: 0;
-  }
-  .expedition-trail small {
-    font-size: 12px;
-  }
-  .expedition-hero-card {
-    padding: 14px;
-  }
-  .expedition-select {
-    padding: 8px;
-  }
-  .expedition-hero-heading h3 {
-    font-size: 19px;
-  }
-  .expedition-departure {
-    padding: 22px;
+  .expedition-slot-grid,
+  .expedition-party-gear {
+    grid-template-columns: 1fr;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .expedition * {
-    transition: none !important;
+@media (max-width: 900px) {
+  .expedition-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .expedition-title > div {
+    max-width: 74%;
+  }
+  .expedition-title .realm-scene {
+    opacity: 0.64;
+  }
+  .expedition-trail li {
+    flex-basis: 0;
+  }
+  .expedition-trail strong {
+    font-size: 0.88rem;
+  }
+}
+@media (max-width: 670px) {
+  .expedition-title {
+    margin-inline: calc(-1 * var(--rpg-page-gutter));
+    padding: 2.3rem 1rem 1rem;
+  }
+  .expedition-title > div {
+    max-width: none;
+  }
+  .expedition-title .realm-scene {
+    width: 100%;
+    mask-image: linear-gradient(165deg, #0005, black 30%, #0001 82%);
+  }
+  .expedition-title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent, #05131be3 88%);
+  }
+  .expedition-title .expedition-eyebrow {
+    font-size: 0.78rem;
+  }
+  .expedition-trail strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .expedition-trail button {
+    gap: 0.3rem;
+  }
+  .expedition-trail small {
+    font-size: 0.77rem;
+    letter-spacing: 0;
+  }
+  .wave-portrait {
+    width: min(2.65rem, 11vw);
+    height: min(2.65rem, 11vw);
+  }
+  .expedition-trail li:not(:last-child)::after {
+    display: none;
+  }
+  .expedition-result-stats small {
+    display: block;
+    max-width: 6rem;
+    text-wrap: balance;
+    line-height: 1.25;
+    margin: auto;
+  }
+  .expedition-result-hero {
+    padding: 0.65rem;
+    gap: 0.65rem;
+  }
+  .expedition-result-hero .game-art {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+  .build-workshop .expedition-gear-canvas {
+    height: min(40svh, 310px);
+  }
+  .build-workshop .expedition-build-tabs button {
+    padding: 0.45rem;
+    font-size: 0.93rem;
   }
 }

@@ -16,7 +16,7 @@ export const clerkAppearance = {
     colorSuccess: "var(--rpg-success)",
     colorWarning: "var(--rpg-warning)",
     fontFamily: "var(--rpg-font-body)",
-    fontFamilyButtons: "var(--rpg-font-display)",
+    fontFamilyButtons: "var(--rpg-font-body)",
     fontSize: "0.9375rem",
     borderRadius: "2px",
   },

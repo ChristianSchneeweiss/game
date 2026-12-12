@@ -52,12 +52,9 @@ export function RoutePlanner({ run }: { run: DungeonRunData }) {
         >
           <div className="expedition-section-heading">
             <div>
-              <small>
-                Fork {run.round} / Before {waveName(run.key, run.round)}
-              </small>
               <h2>
                 {canChoosePath
-                  ? "Where will you lead them?"
+                  ? `Path to ${waveName(run.key, run.round)}`
                   : "Your host is choosing the path."}
               </h2>
             </div>

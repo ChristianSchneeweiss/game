@@ -11,7 +11,7 @@ export class EquipmentPreviewBoundary extends Component<
   render() {
     return this.state.failed ? (
       <p className="expedition-preview-fallback" role="status">
-        3D preview unavailable. Your equipment and stats are still shown below.
+        3D preview unavailable. Details are still shown below.
       </p>
     ) : (
       this.props.children

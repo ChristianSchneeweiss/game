@@ -48,11 +48,10 @@ export function PreparationCompany({
       className="expedition-departure space-y-4"
       aria-label="Party readiness"
     >
-      <small>Your company</small>
-      <h2>Two players. One expedition.</h2>
-      <div className="space-y-3">
+      <h2>Your company</h2>
+      <div className="company-readiness">
         {participants.map((participant) => (
-          <div className="rpg-stone p-4" key={participant.userId}>
+          <div key={participant.userId}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong className="flex items-center gap-2">
                 {participant.isHost ? <Crown size={16} /> : null}
@@ -85,11 +84,11 @@ export function PreparationCompany({
       {!disabled ? (
         <>
           <p className="expedition-muted">
-            Ready up before every encounter. Changing a character, build or path
-            clears readiness. Leaving this run's page disconnects you; you can
-            return at any time.
+            Ready up for each encounter. Changing a hero, build or path clears
+            readiness. Leaving disconnects you until you return.
           </p>
           <Button
+            className="w-full"
             variant={self?.ready ? "outline" : "relic"}
             disabled={
               !connected ||

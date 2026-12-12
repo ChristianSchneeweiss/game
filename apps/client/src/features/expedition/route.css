@@ -1,34 +1,42 @@
 .expedition-map {
-  border: 1px solid #b0b6893d;
-  background:
-    radial-gradient(ellipse at 50% 40%, #45523b1c, transparent 70%), #131f1b;
-  margin: 0 0 32px;
+  border-block: 1px solid var(--rpg-border-bronze);
+  background: #06121e;
+  isolation: isolate;
+  overflow: hidden;
   position: relative;
-  box-shadow: inset 0 0 60px #0002;
+}
+.expedition-map > .realm-scene {
+  position: absolute;
+  width: 100%;
+  min-height: 100%;
+  aspect-ratio: 1.75;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.22;
+  z-index: -1;
 }
 .expedition-map-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  padding: 24px 28px 0;
+  padding: 16px 24px 0;
 }
 .expedition-map-heading h2 {
-  font-size: 28px;
-  margin: 4px 0 0;
+  font-size: 1.2rem;
 }
 .expedition-map-heading > span {
   color: var(--exp-dim);
-  font-size: 12px;
+  font-size: 0.95rem;
 }
 .expedition-map-scroll {
   overflow-x: auto;
-  scrollbar-color: #616d53 #13201b;
+  scrollbar-color: var(--rpg-border-bronze) var(--rpg-bg-0);
 }
 .expedition-map-canvas {
   position: relative;
   width: 100%;
-  height: 400px;
+  height: 300px;
 }
 .expedition-map-canvas > svg {
   width: 100%;
@@ -42,7 +50,7 @@
   fill: none;
 }
 .expedition-map-road {
-  stroke: #94a47f38;
+  stroke: #a4ccc482;
   stroke-width: 1.5;
   stroke-dasharray: 4 5;
   fill: none;
@@ -67,7 +75,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
+  gap: 4px;
 }
 .expedition-map-stage > span {
   display: grid;
@@ -76,21 +84,17 @@
   height: 44px;
   border: 1px solid #6e7a61;
   border-radius: 50%;
-  background: #17241e;
-  color: #98a388;
-  box-shadow: 0 0 0 5px #14201b;
+  background: var(--rpg-bg-1);
+  color: var(--exp-dim);
+  box-shadow: 0 0 0 4px #071722bf;
 }
 .expedition-map-stage strong {
   max-width: 105px;
-  font:
-    14px/1.15 "Iowan Old Style",
-    Georgia,
-    serif;
-  background: #14201be6;
+  font: 500 0.95rem/1.15 var(--rpg-font-body);
+  text-shadow: 0 1px 5px #000;
 }
 .expedition-map-stage small {
-  font-size: 8px;
-  letter-spacing: 0.09em;
+  font-size: 0.8rem;
 }
 .expedition-map-stage[data-state="complete"] > span {
   color: #b3e0b6;
@@ -107,19 +111,20 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 8px 6px;
-  width: 78px;
-  min-height: 72px;
-  background: #16221d;
-  color: #a7b29b;
-  border: 1px solid #687a5747;
-  border-radius: 5px;
-  font-size: 10px;
+  gap: 0;
+  padding: 4px;
+  width: 72px;
+  min-height: 54px;
+  background: var(--rpg-bg-1);
+  color: var(--rpg-text-muted);
+  border: 1px solid var(--exp-line);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  line-height: 1.15;
 }
 .expedition-map-fork small {
-  font-size: 7px;
-  letter-spacing: 0.09em;
+  font-size: 0.74rem;
+  letter-spacing: 0;
   color: var(--route-color, #9fad9c);
 }
 [data-rarity="common"] {
@@ -143,8 +148,10 @@
   cursor: pointer;
 }
 .expedition-map-fork[data-available="true"][aria-pressed="true"] {
-  background: #354333;
-  box-shadow: 0 0 0 3px #d7c68e20;
+  background: #304050;
+  box-shadow:
+    0 0 0 3px #d7c68e35,
+    0 0 16px #f2c5785c;
 }
 .expedition-map-fork[data-selected="true"] {
   color: var(--exp-filled);
@@ -164,22 +171,17 @@
   display: flex;
   z-index: 1;
 }
-.expedition-map-party span {
-  width: 24px;
-  height: 24px;
+.expedition-map-party .route-hero {
+  width: 30px;
+  height: 30px;
   margin-inline: -2px;
   display: grid;
   place-items: center;
-  border: 2px solid #203027;
+  border: 1px solid var(--exp-gold);
   border-radius: 50%;
-  background: #ddcda0;
-  color: #26382c;
-  font:
-    bold 11px Georgia,
-    serif;
 }
 .expedition-map-party span[data-fallen="true"] {
-  background: #77766c;
+  filter: grayscale(1);
 }
 .expedition-map-compass {
   position: absolute;
@@ -195,9 +197,9 @@
 .expedition-map-key {
   border-top: 1px solid var(--exp-line);
   color: var(--exp-dim);
-  font-size: 12px;
+  font-size: 0.94rem;
   margin: 0;
-  padding: 14px 28px;
+  padding: 10px 24px;
 }
 .expedition-route-choice {
   margin-bottom: 38px;
@@ -215,15 +217,15 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--exp-line);
-  padding: 22px;
-  background: #16221db3;
+  padding: clamp(1rem, 1.7vw, 1.45rem);
+  background: var(--rpg-panel-stone);
   transition:
     border-color 0.16s,
     background 0.16s;
 }
 .expedition-route-card[data-selected="true"] {
   border-color: var(--route-color);
-  background: #203127;
+  background: linear-gradient(125deg, #203849, var(--rpg-bg-1));
 }
 .expedition-route-card-heading {
   display: flex;
@@ -236,19 +238,19 @@
 }
 .expedition-route-card-heading h3 {
   color: var(--exp-paper);
-  font-size: 25px;
+  font-size: 1.3rem;
   margin: 4px 0 0;
   line-height: 1.2;
 }
 .expedition-route-card-heading small {
   color: var(--route-color);
-  font-size: 8px;
+  font-size: 0.9rem;
 }
 .expedition-route-card > p {
   color: var(--exp-dim);
-  font-size: 12px;
-  line-height: 1.7;
-  margin: 18px 0 24px;
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0.8rem 0 1rem;
 }
 .expedition-route-actions {
   display: grid;
@@ -256,14 +258,14 @@
   margin-top: auto;
 }
 .expedition-route-actions > div > p {
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: 0.95rem;
+  line-height: 1.45;
   color: var(--exp-paper);
   margin: 0 0 8px;
 }
 .expedition-route-actions .expedition-button {
-  font-size: 12px;
-  min-height: 40px;
+  font-size: 1rem;
+  min-height: 44px;
   padding: 10px;
 }
 .expedition-route-resolution {
@@ -272,7 +274,7 @@
   border: 1px solid #8cbd8240;
   display: flex;
   gap: 18px;
-  background: #24392766;
+  background: var(--rpg-panel-stone);
   color: var(--exp-filled);
 }
 .expedition-route-resolution h3 {
@@ -282,8 +284,8 @@
 }
 .expedition-route-resolution p,
 .expedition-route-resolution li {
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 0.95rem;
+  line-height: 1.5;
   color: var(--exp-dim);
 }
 .expedition-route-resolution ul {
@@ -295,7 +297,7 @@
 .expedition-route-resolution > span {
   margin-left: auto;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 0.9rem;
 }
 .expedition-route-card-heading:focus-visible,
 .expedition-map-fork:focus-visible,
@@ -313,7 +315,7 @@
     align-items: flex-start;
   }
   .expedition-map-heading h2 {
-    font-size: 25px;
+    font-size: 1.15rem;
   }
   .expedition-map-heading > span {
     max-width: 80px;

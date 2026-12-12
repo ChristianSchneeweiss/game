@@ -2,153 +2,169 @@ import { useState } from "react";
 import { SignInButton } from "@clerk/clerk-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Search, Users, X } from "lucide-react";
+import { ChevronRight, Plus, Search, Sparkles } from "lucide-react";
+import { ActorPortrait } from "@/components/game-art";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Feedback } from "@/components/ui/status";
-import { RpgEmptyState, RpgPage } from "@/components/rpg-ui";
 import { queryClient, trpc } from "@/utils/trpc";
 import { userStore } from "@/utils/user-store";
-import { CharacterRosterCard } from "./-components/character-roster-card";
+import { HeroShowcase } from "./-components/hero-showcase";
 import "./characters.css";
+import "./hall.css";
 
 export const Route = createFileRoute("/characters/")({
+  validateSearch: (search): { hero?: string } => ({
+    hero: typeof search.hero === "string" ? search.hero : undefined,
+  }),
   component: CharactersComponent,
 });
 
 function CharactersComponent() {
   const user = userStore((state) => state.user);
+  const { hero } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [search, setSearch] = useState("");
-  const creation = useMutation(
-    trpc.character.createCharacter.mutationOptions({
-      onSuccess: async () => {
-        setSearch("");
-        await queryClient.invalidateQueries(
-          trpc.character.getCharacters.queryOptions(),
-        );
-      },
-    }),
-  );
-  const { data: characters = [], isLoading } = useQuery(
+  const {
+    data: characters = [],
+    isLoading,
+    refetch,
+  } = useQuery(
     trpc.character.getCharacters.queryOptions(undefined, {
       enabled: !!user,
       staleTime: 60_000,
       throwOnError: true,
     }),
   );
-  const visibleCharacters = characters.filter((character) =>
+  const select = (id: string) =>
+    navigate({ search: { hero: id }, replace: true, resetScroll: false });
+  const creation = useMutation(
+    trpc.character.createCharacter.mutationOptions({
+      onMutate: () => new Set(characters.map(({ id }) => id)),
+      onSuccess: async (_result, _variables, previous) => {
+        setSearch("");
+        const updated = await refetch();
+        const created = updated.data?.find(({ id }) => !previous?.has(id));
+        if (created) await select(created.id);
+      },
+    }),
+  );
+  const visible = characters.filter((character) =>
     character.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
-  const unspentBuilds = characters.filter(
-    (character) => character.statPointsAvailable > 0,
-  ).length;
-  const prefetchCharacter = (id: string) => {
-    void queryClient.prefetchQuery(
-      trpc.character.getCharacter.queryOptions({ id }, { staleTime: 60_000 }),
-    );
-  };
-
+  const selected = visible.find(({ id }) => id === hero) ?? visible[0];
+  const create = user ? (
+    <Button
+      variant={characters.length ? "ghost" : "relic"}
+      pending={creation.isPending}
+      onClick={() => creation.mutate()}
+    >
+      <Plus aria-hidden="true" />
+      {creation.isPending ? "Creating…" : "Create character"}
+    </Button>
+  ) : (
+    <SignInButton mode="modal">
+      <Button>Sign in</Button>
+    </SignInButton>
+  );
+  const error = creation.error && (
+    <Feedback error>{creation.error.message}</Feedback>
+  );
   return (
-    <RpgPage className="character-page">
-      <header className="character-page-heading">
-        <div>
-          <p className="character-eyebrow">The company you keep</p>
-          <h1>Your characters</h1>
-          <p className="character-page-intro">
-            A collection of adventurers. A different way to face the dungeon.
-          </p>
-        </div>
-        {user ? (
-          <Button
-            pending={creation.isPending}
-            onClick={() => creation.mutate()}
-          >
-            <Plus aria-hidden="true" />
-            {creation.isPending ? "Creating…" : "Create character"}
-          </Button>
-        ) : (
-          <SignInButton mode="modal">
-            <Button>Sign in</Button>
-          </SignInButton>
-        )}
-      </header>
-      {creation.error && <Feedback error>{creation.error.message}</Feedback>}
-      {characters.length > 0 && (
-        <div className="character-roster-toolbar">
-          <div className="character-roster-count">
-            <Users size={18} aria-hidden="true" />
-            <span>
-              <strong>{characters.length}</strong>{" "}
-              {characters.length === 1 ? "adventurer" : "adventurers"}
-            </span>
-            {unspentBuilds > 0 && (
-              <span className="character-roster-notice">
-                {unspentBuilds} with unspent points
-              </span>
-            )}
-          </div>
-          <div className="character-search">
-            <Search size={16} aria-hidden="true" />
-            <Input
-              aria-label="Search characters"
-              placeholder="Find a character…"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            {search && (
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Clear character search"
-                onClick={() => setSearch("")}
-              >
-                <X />
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-      {isLoading ? (
-        <div
-          className="character-roster-grid"
-          role="status"
-          aria-label="Loading characters"
-        >
-          {[0, 1, 2].map((index) => (
-            <div className="character-roster-skeleton" key={index}>
-              <div />
-              <div />
-              <div />
-            </div>
-          ))}
-        </div>
-      ) : visibleCharacters.length > 0 ? (
-        <div className="character-roster-grid">
-          {visibleCharacters.map((character) => (
-            <CharacterRosterCard
-              key={character.id}
-              character={character}
-              onPrefetch={() => prefetchCharacter(character.id)}
-            />
-          ))}
+    <main id="main-content" tabIndex={-1} className="hero-hall">
+      {isLoading || !characters.length ? (
+        <div className="hall-arrival">
+          {isLoading ? (
+            <p role="status">Loading characters…</p>
+          ) : (
+            <>
+              <h1>Your roster is empty</h1>
+              <p>
+                {user
+                  ? "Create your first adventurer to choose their spells and gear."
+                  : "Sign in to meet your adventurers."}
+              </p>
+              {create}
+              {error}
+            </>
+          )}
         </div>
       ) : (
-        <RpgEmptyState
-          icon={<Users size={32} />}
-          title={
-            characters.length > 0
-              ? "No characters found"
-              : "Your roster is empty"
-          }
-          copy={
-            characters.length > 0
-              ? "Try a different name or clear your search."
-              : user
-                ? "Create your first adventurer, then choose the spells and equipment that will define their build."
-                : "Sign in to create your first adventurer and begin your collection."
-          }
-        />
+        <>
+          <section aria-label="Party roster" className="hall-roster">
+            <h1>Characters</h1>
+            {characters.length > 4 && (
+              <label className="hall-filter">
+                <Search size={16} aria-hidden="true" />
+                <Input
+                  type="search"
+                  aria-label="Search characters"
+                  placeholder="Find a character…"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </label>
+            )}
+            <div className="hall-choices">
+              {visible.map((character) => (
+                <button
+                  type="button"
+                  key={character.id}
+                  aria-pressed={character.id === selected?.id}
+                  onClick={() => void select(character.id)}
+                  onFocus={() =>
+                    void queryClient.prefetchQuery(
+                      trpc.character.getCharacter.queryOptions(
+                        { id: character.id },
+                        { staleTime: 60_000 },
+                      ),
+                    )
+                  }
+                >
+                  <span className="hall-face">
+                    <ActorPortrait actor={character} />
+                  </span>
+                  <span>
+                    <strong>{character.name}</strong>
+                    <small>
+                      Level {character.level}
+                      {character.statPointsAvailable > 0 && (
+                        <span
+                          title={`${character.statPointsAvailable} points available`}
+                        >
+                          <Sparkles size={13} aria-hidden="true" />
+                          <span className="sr-only">
+                            {" "}
+                            {character.statPointsAvailable} points available
+                          </span>
+                        </span>
+                      )}
+                    </small>
+                  </span>
+                  {character.id === selected?.id && (
+                    <ChevronRight
+                      className="hall-pointer"
+                      size={18}
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+            {!selected && (
+              <div role="status">
+                <p>No characters found</p>
+                <Button variant="outline" onClick={() => setSearch("")}>
+                  Clear search
+                </Button>
+              </div>
+            )}
+            {create}
+            {error}
+          </section>
+          {selected && <HeroShowcase character={selected} />}
+        </>
       )}
-    </RpgPage>
+    </main>
   );
 }

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { writeOriginalModel } from "./original-model-export";
+import { Sculpt, frost, type Point } from "./miniature-sculpt";
 
 // Original geometry with transform animation; no textures or external services.
 const root = new THREE.Group();
@@ -8,13 +9,13 @@ const body = new THREE.Group();
 body.name = "Current";
 root.add(body);
 const water = new THREE.MeshStandardMaterial({
-  color: 0x3bbccc,
+  color: 0x209cbe,
   roughness: 0.22,
   metalness: 0.12,
   flatShading: true,
 });
 const deep = new THREE.MeshStandardMaterial({
-  color: 0x187a9e,
+  color: 0x165593,
   roughness: 0.3,
   flatShading: true,
 });
@@ -62,7 +63,7 @@ const profile = [
   [0.57, 0.97],
   [0.4, 1.05],
 ].map(([radius, height]) => new THREE.Vector2(radius!, height!));
-const currentGeometry = new THREE.LatheGeometry(profile, 10).toNonIndexed();
+const currentGeometry = new THREE.LatheGeometry(profile, 28).toNonIndexed();
 currentGeometry.computeVertexNormals();
 mesh(body, currentGeometry, water, "Rising_current", 0, 0.18, 0);
 mesh(
@@ -94,11 +95,91 @@ mesh(
   0.51,
   [0.8, 1, 0.6],
 );
+const crest = new Sculpt(body);
+const glints = new Sculpt(body, frost);
 for (const side of [-1, 1]) {
   const arm = new THREE.Group();
   arm.name = side < 0 ? "Arm_Left" : "Arm_Right";
   arm.position.set(side * 0.54, 1.28, 0);
   body.add(arm);
+  const foamClaws = new Sculpt(arm);
+  for (let digit = 0; digit < 4; digit++) {
+    const across = side * (0.09 + digit * 0.093);
+    foamClaws
+      .shard(
+        [across, -0.66 + digit * 0.016, 0.22],
+        [0.073, 0.224, 0.078],
+        "#8df2f9",
+        side * 0.28,
+      )
+      .shard(
+        [across, -0.792 + digit * 0.016, 0.22],
+        [0.039, 0.102, 0.046],
+        "#c4fff9",
+        side * 0.28,
+      );
+  }
+  foamClaws
+    .cord(
+      [
+        [side * 0.032, 0.17, 0.092],
+        [side * 0.242, 0.29, 0],
+        [side * 0.39, 0.35, -0.1],
+        [side * 0.431, 0.56, -0.147],
+      ],
+      0.061,
+      "#4fdde9",
+    )
+    .orb([side * 0.458, 0.601, -0.15], [0.054, 0.091, 0.057], "#9afffc")
+    .finish(`${arm.name}_Surge`);
+  crest
+    .shard(
+      [side * 0.174, 1.842, 0.32],
+      [0.222, 0.089, 0.104],
+      "#106885",
+      side * 0.45,
+    )
+    .shard(
+      [side * 0.241, 1.517, 0.255],
+      [0.126, 0.244, 0.097],
+      "#226bb1",
+      -0.51 * side,
+    )
+    .cord(
+      [
+        [0, 0.885, 0.598],
+        [side * 0.287, 1.112, 0.453],
+        [side * 0.392, 1.32, 0.288],
+        [side * 0.569, 1.41, 0.11],
+      ],
+      0.05,
+      "#81ebe9",
+    );
+  for (let tier = 0; tier < 3; tier++) {
+    const position: Point = [
+      side * (0.121 + tier * 0.113),
+      2.07 - tier * 0.107,
+      0.129 - tier * 0.112,
+    ];
+    crest.shard(
+      position,
+      [0.118, 0.36, 0.158],
+      "#53cfdf",
+      -side * (tier * 0.217 + 0.12),
+    );
+    glints.shard(
+      [position[0], position[1], position[2] + 0.125],
+      [0.059, 0.203, 0.051],
+      "#cbffff",
+      -side * (tier * 0.217 + 0.12),
+    );
+  }
+  glints.shard(
+    [side * 0.153, 1.74, 0.382],
+    [0.072, 0.024, 0.018],
+    "#e5ffff",
+    0.176 * side,
+  );
   mesh(
     arm,
     new THREE.IcosahedronGeometry(0.26, 1),
@@ -146,6 +227,23 @@ for (const side of [-1, 1]) {
     -0.08,
   ).rotation.z = -side * 0.62;
 }
+crest.finish("CrownOfWaves");
+glints.finish("SeaGlass");
+const vortex = new Sculpt(body);
+for (let strand = 0; strand < 6; strand++) {
+  const jet = (height: number): Point => {
+    const angle = height * 6.5 + (strand * Math.PI) / 3;
+    const radius = 0.178 + height * 0.46;
+    return [Math.sin(angle) * radius, 0.173 + height, Math.cos(angle) * radius];
+  };
+  vortex.cord(
+    Array.from({ length: 19 }, (_, index) => jet(index / 18)),
+    0.042,
+    strand % 2 ? "#4be3e7" : "#1377b5",
+  );
+  vortex.orb(jet(1.02), [0.064, 0.098, 0.068], "#9dfff6");
+}
+vortex.finish("Riptide");
 for (let level = 0; level < 3; level++) {
   const swirl = mesh(
     body,
@@ -186,7 +284,35 @@ function rotations(
 }
 const times = [0, 0.35, 0.7, 1.2];
 const animations = [
+  new THREE.AnimationClip("Walk", 1, [
+    rotations(
+      "Riptide",
+      [0, 1, 2, 3, 4].map((phase) => [0, (phase * Math.PI) / 2, 0]),
+      [0, 0.25, 0.5, 0.75, 1],
+    ),
+    rotations(
+      "Current",
+      [
+        [0.09, 0, 0],
+        [0.16, 0, 0.06],
+        [0.09, 0, 0],
+        [0.16, 0, -0.06],
+        [0.09, 0, 0],
+      ],
+      [0, 0.25, 0.5, 0.75, 1],
+    ),
+    new THREE.VectorKeyframeTrack(
+      "Current.position",
+      [0, 0.5, 1],
+      [0, 0, 0, 0, 0.1, 0, 0, 0, 0],
+    ),
+  ]),
   new THREE.AnimationClip("Idle", 2.4, [
+    rotations(
+      "Riptide",
+      [0, 1, 2, 3, 4].map((phase) => [0, (Math.PI * phase) / 2, 0]),
+      [0, 0.6, 1.2, 1.8, 2.4],
+    ),
     new THREE.VectorKeyframeTrack(
       "Current.position",
       [0, 1.2, 2.4],

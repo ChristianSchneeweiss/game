@@ -1,13 +1,12 @@
 # Battle enemy assets
 
-These models are selected by enemy type in live and recorded battles. Related enemies share art bases. The collection contains 14 CC0 source models and two original project-owned drafts (Moss Golem and Water Elemental).
+Each of the 22 enemy types has a distinct project-authored model with six embedded clips. The Library, battles and recordings select the same GLB by enemy type. [The current export report](original-report.json) lists their filenames, clips, sizes and SHA-256 hashes.
 
-See the [complete mapping, sources, licensing, conversion details and validation](../../../../../docs/enemy-models/README.md).
+The [collection guide](../../../../../docs/enemy-models/README.md) describes the source scripts, rebuild steps and tests. The geometry and animation in the current exports are original project work. The adjacent CC0 notices cover only the historical imports.
 
-- `source-manifest.json`: original glTF/GLB URLs and expected input hashes.
-- `build-report.json`: prepared source models, retained clips and output hashes.
-- `fbx-report.json`: zombie/treant inputs, texture hashes and converted outputs.
-- `original-report.json`: original models, clips, sizes and output hashes.
-- Adjacent license files preserve the KayKit, Mesh2Motion and Quaternius notices. The Tennessippi pack's creator states CC0 on its [source page](https://tennessippistudios.itch.io/treant-pack); its archive contains no separate license document.
+## Historical imports
 
-The original project-owned models are not covered by the adjacent third-party CC0 notices. No new dedication or external publication of those drafts is implied.
+- `source-manifest.json` records original glTF and GLB URLs and input hashes.
+- `build-report.json` records prepared models, retained clips and output hashes.
+- `fbx-report.json` records zombie and treant inputs, texture hashes and converted outputs.
+- Adjacent license files preserve the KayKit, Mesh2Motion and Quaternius notices. The Tennessippi pack's creator states CC0 on its [source page](https://tennessippistudios.itch.io/treant-pack). Its archive contains no separate license document.

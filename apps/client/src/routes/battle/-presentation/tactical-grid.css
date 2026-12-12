@@ -1,7 +1,10 @@
 .tactical-board-panel {
-  color: #e6dfca;
-  background: #151c18;
-  border: 1px solid #4e5140;
+  min-width: 0;
+  color: var(--rpg-text-main);
+  background:
+    linear-gradient(#05131cea, #07192888, #06111beb),
+    url("/art/court.webp") center / cover;
+  border: 1px solid var(--rpg-border-bronze);
   padding: 16px;
   margin: 12px 0;
 }
@@ -13,7 +16,7 @@
   flex-wrap: wrap;
 }
 .tactical-board-heading h2 {
-  font-family: Georgia, serif;
+  font-family: var(--rpg-font-display);
   font-size: 22px;
   font-weight: 400;
   margin: 4px 0;
@@ -22,18 +25,21 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 12px;
+  font-size: 0.96rem;
+  flex-wrap: wrap;
 }
 .tactical-board-heading select {
-  color: #e6dfca;
-  background: #202a23;
-  border: 1px solid #70715a;
+  color: var(--rpg-text-main);
+  background: var(--rpg-bg-0);
+  border: 1px solid var(--rpg-border-bronze);
+  max-width: min(100%, 13rem);
   padding: 9px;
 }
 .tactical-help,
 .tactical-legend {
-  color: #b0b8a9;
-  font-size: 12px;
+  color: var(--rpg-text-muted);
+  font-size: 0.94rem;
+  text-shadow: 0 2px 3px #000;
   margin: 10px 0;
 }
 .tactical-board-scroll {
@@ -46,7 +52,7 @@
   min-width: min(100%, 420px);
   margin: auto;
   padding: 5px;
-  background: #0e1512;
+  background: #020e18c9;
   border: 1px solid #6e6650;
 }
 .tactical-board-row {
@@ -58,7 +64,7 @@
   flex: 1;
 }
 .tactical-tile,
-.battle-3d .tactical-tile {
+.battle-3d button.tactical-tile:not(.rpg-button) {
   width: 56px;
   height: 62px;
   min-width: 44px;
@@ -69,17 +75,27 @@
   justify-content: center;
   align-items: center;
   gap: 0;
-  color: #acbaa7;
-  background: #273029;
-  border: 1px solid #455044;
+  color: var(--rpg-text-muted);
+  background: #0e2534;
+  border: 1px solid var(--rpg-line);
   border-radius: 1px;
   cursor: pointer;
   touch-action: manipulation;
 }
 .tactical-tile small {
-  font: 9px monospace;
+  font: 0.67rem var(--rpg-font-numeric);
   align-self: flex-start;
-  color: #8e9a88;
+  color: inherit;
+}
+.tactical-tile .game-art {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--rpg-mana);
+  flex: none;
+}
+.tactical-tile[data-team="enemy"] .game-art {
+  border-color: var(--rpg-fire);
 }
 .tactical-tile > span {
   font-size: 18px;
@@ -87,7 +103,7 @@
 }
 .tactical-tile strong {
   width: 100%;
-  font-size: 9px;
+  font-size: 0.68rem;
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -99,7 +115,7 @@
 .tactical-tile[data-team="enemy"] {
   color: #ebb8a1;
 }
-.tactical-tile[data-blocked="true"] {
+.tactical-board .tactical-tile[data-blocked="true"]:not(.rpg-button) {
   background: repeating-linear-gradient(
     45deg,
     #33372f,
@@ -110,27 +126,27 @@
   color: #b0ac96;
 }
 .tactical-tile[data-reachable="true"],
-.battle-3d .tactical-tile[data-reachable="true"] {
+.battle-3d .tactical-tile[data-reachable="true"]:not(.rpg-button) {
   border-color: #8ebcac;
-  background: #2c4137;
+  background: #124652;
 }
 .tactical-tile[data-spell-range="true"],
-.battle-3d .tactical-tile[data-spell-range="true"] {
+.battle-3d .tactical-tile[data-spell-range="true"]:not(.rpg-button) {
   border-color: #9d8655;
   background: #49402b;
 }
 .tactical-tile[data-anchor="true"],
-.battle-3d .tactical-tile[data-anchor="true"] {
+.battle-3d .tactical-tile[data-anchor="true"]:not(.rpg-button) {
   border-color: #acd8b4;
   background: #3e654c;
 }
 .tactical-tile[data-affected="true"],
-.battle-3d .tactical-tile[data-affected="true"] {
+.battle-3d .tactical-tile[data-affected="true"]:not(.rpg-button) {
   background: #64572e;
   border-color: #d6ba7d;
 }
 .tactical-tile[data-path="true"],
-.battle-3d .tactical-tile[data-path="true"] {
+.battle-3d .tactical-tile[data-path="true"]:not(.rpg-button) {
   background: #3c5c50;
   border-color: #b5e6d2;
 }
@@ -271,15 +287,119 @@
     padding: 9px;
   }
   .tactical-tile,
-  .battle-3d .tactical-tile {
+  .battle-3d button.tactical-tile:not(.rpg-button) {
     width: 44px;
-    height: 54px;
+    height: 58px;
   }
   .tactical-board {
     min-width: 0;
   }
   .tactical-board-row {
     gap: 2px;
+  }
+}
+.cards-toolbar,
+.battle-cards h2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.cards-toolbar {
+  padding: 0.65rem var(--rpg-page-gutter);
+  background: var(--rpg-panel-stone);
+}
+.cards-toolbar h1,
+.battle-cards h2 {
+  font: 500 clamp(1.3rem, 2.1vw, 1.8rem) var(--rpg-font-display);
+  margin-right: auto;
+}
+.cards-toolbar button {
+  min-height: 44px;
+  font: 500 0.96rem var(--rpg-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cards-toolbar button[aria-pressed="true"],
+.cards-toolbar button:hover {
+  color: var(--rpg-gold);
+  border-color: var(--rpg-border-gold);
+  background: var(--rpg-selected);
+}
+.battle-3d.tactical-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 440px);
+  padding: 1rem var(--rpg-page-gutter);
+  background: transparent;
+}
+.tactical-cards .tactical-board-panel {
+  margin: 0;
+}
+.tactical-cards .battle-command-panel[data-compact] {
+  height: auto;
+}
+.tactical-cards .battle-command-panel[data-compact] .battle-cast-row {
+  min-height: 185px;
+}
+.tactical-cards .battle-command-panel[data-compact] .battle-command-title {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  white-space: normal;
+  font-size: 0.95rem;
+}
+.tactical-cards .battle-command-title .battle-eyebrow {
+  display: none;
+}
+.battle-cards {
+  display: grid;
+  gap: 1.6rem;
+  padding: 1rem var(--rpg-page-gutter) 3rem;
+}
+.battle-cards h2 svg {
+  color: var(--rpg-gold);
+}
+.battle-cards .battle-card-grid {
+  margin-top: 0.7rem;
+}
+.battle-card-portrait {
+  width: 3.3rem;
+  height: 3.3rem;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--rpg-border-gold);
+}
+.battle-card-portrait[data-team="TEAM_B"] {
+  border-color: var(--rpg-fire);
+}
+.battle-cards h3 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .battle-3d.tactical-cards {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.5rem;
+  }
+}
+@media (max-width: 600px) {
+  .cards-toolbar {
+    padding: 0.6rem;
+    justify-content: center;
+  }
+  .cards-toolbar h1 {
+    flex-basis: 100%;
+  }
+  .cards-toolbar button {
+    font-size: 0.87rem;
+  }
+  .tactical-board-scroll {
+    margin-inline: -0.5rem;
+  }
+  .tactical-tile .game-art {
+    width: 24px;
+    height: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

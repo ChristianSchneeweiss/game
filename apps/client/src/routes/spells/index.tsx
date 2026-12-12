@@ -38,6 +38,8 @@ function RouteComponent() {
           category: "spells",
           mana: spell.description.manaCost,
           cooldown: spell.description.cooldown,
+          previewTargeting:
+            spell.description.targeting ?? SPELL_TARGETING[type],
           targeting: describeTargeting(
             spell.description.targeting ?? SPELL_TARGETING[type],
           ),
@@ -61,12 +63,10 @@ function RouteComponent() {
   );
 
   return (
-    <RpgPage>
-      <div className="space-y-5">
+    <RpgPage className="collection-room spellbook-room">
+      <div>
         <CollectionHeader
-          eyebrow="Your arcane inventory"
-          title="The spellbook"
-          description="A growing collection of spells and passive skills. Choose an inscription to read its effects."
+          title="Spellbook"
           summary={[
             {
               label: "Spell copies",

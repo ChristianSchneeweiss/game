@@ -1,0 +1,43 @@
+.library-cast-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.85rem 0;
+}
+.library-cast-demo button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
+  font: 600 0.95rem/1.1 var(--rpg-font-body);
+  color: var(--rpg-gold);
+  background: var(--rpg-panel-stone-soft);
+  border: 1px solid var(--rpg-border-bronze);
+}
+.library-cast-demo button:hover:not(:disabled) {
+  color: var(--rpg-text-main);
+  background: #193140;
+  border-color: var(--rpg-gold);
+}
+.library-cast-demo button:disabled {
+  color: var(--rpg-text-main);
+  background: var(--rpg-panel-stone-soft);
+  opacity: 0.62;
+  cursor: default;
+}
+.library-cast-demo .expedition-gear-preview {
+  height: clamp(150px, 20vw, 245px);
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--rpg-border-bronze);
+  background:
+    linear-gradient(#030a1799, #11304333 38%, #040c18 98%),
+    url("/art/court.webp") center / cover;
+}
+.library-cast-demo [role="status"] {
+  color: var(--rpg-ink);
+  font-size: 0.95rem;
+}

@@ -1,4 +1,6 @@
 import { Check, Crown, Swords } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
+import { ActorPortrait } from "@/components/game-art";
 import { runPhase, waveName, type DungeonRunData } from "./run-info";
 import { encounterDisplay } from "./route-display";
 
@@ -42,25 +44,35 @@ export function DungeonMap({
         currentFork.offers.length,
       )
     : 180;
+  const map = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const viewport = map.current;
+    if (!viewport) return;
+    const center = pending
+      ? (stageX(current, total) + stageX(current + 1, total)) / 2
+      : partyX;
+    viewport.scrollLeft =
+      (viewport.scrollWidth * center) / 1000 - viewport.clientWidth / 2;
+  }, [partyX, current, total, pending]);
   return (
     <section className="expedition-map" aria-label="Dungeon route map">
+      <span className="realm-scene" data-realm={run.key} aria-hidden="true" />
       <div className="expedition-map-heading">
-        <div>
-          <small>Cartographer's journal</small>
-          <h2>A path of your own.</h2>
-        </div>
+        <h2>Expedition route</h2>
         <span>
           {run.round} / {total} encounters cleared
         </span>
       </div>
       <div
         className="expedition-map-scroll"
+        ref={map}
+        role="region"
         tabIndex={0}
         aria-label="Scrollable dungeon map"
       >
         <div
           className="expedition-map-canvas"
-          style={{ minWidth: Math.max(680, total * 200) }}
+          style={{ minWidth: Math.max(590, total * 188) }}
         >
           <svg
             viewBox="0 0 1000 380"
@@ -140,7 +152,7 @@ export function DungeonMap({
                     (stageX(wave - 1, total) + stageX(wave, total)) / 2,
                     forkY(index, offers.length),
                   )}
-                  aria-label={`${offer.encounter.name} before ${waveName(run.key, wave)}${selected === offer.id ? ", chosen" : ""}`}
+                  aria-description={`${offer.encounter.name} before ${waveName(run.key, wave)}${selected === offer.id ? ", chosen" : ""}`}
                   aria-pressed={
                     available ? preview === offer.id : selected === offer.id
                   }
@@ -148,20 +160,24 @@ export function DungeonMap({
                   onClick={() => onPreview(offer.id)}
                 >
                   <Icon size={18} />
-                  <span>{short}</span>
-                  <small>{offer.encounter.rarity}</small>
+                  <span>{short}</span> <small>{offer.encounter.rarity}</small>
                 </button>
               );
             });
           })}
           <div
             className="expedition-map-party"
+            role="img"
             style={position(partyX, partyY - 44)}
             aria-label={`Party: ${run.playerTeam.map((hero) => hero.name).join(" and ")}`}
           >
             {run.playerTeam.map((hero) => (
-              <span key={hero.id} data-fallen={hero.health <= 0}>
-                {hero.name[0]}
+              <span
+                className="route-hero"
+                key={hero.id}
+                data-fallen={hero.health <= 0}
+              >
+                <ActorPortrait actor={hero} participants={run.playerTeam} />
               </span>
             ))}
           </div>

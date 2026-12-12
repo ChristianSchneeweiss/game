@@ -6,14 +6,15 @@ import {
   useSuspenseQueries,
 } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { PartyCard, WaveTrail } from "@/features/expedition/run-ui";
+import {
+  ExpeditionTitle,
+  PartyCard,
+  WaveTrail,
+} from "@/features/expedition/run-ui";
 import { nature, prepSearch } from "@/features/expedition/run-info";
-import { SpellLoadout } from "@/features/expedition/spell-loadout";
-import { emptySpellSlots } from "@/features/expedition/spell-slot-info";
+import { dungeonCatalog } from "@/features/expedition/realm-catalog";
 import { PartyReadiness } from "@/features/expedition/party-readiness";
-import { EquipmentLoadout } from "@/features/expedition/equipment-loadout";
-import { equipmentBuildPreview } from "@loot-game/game/items/equipment/build-preview";
+import { PreparationBuild } from "@/features/social/preparation-build";
 import { CreateSharedPreparation } from "@/features/social/preparation-actions";
 
 export const Route = createFileRoute("/dungeons/prepare")({
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/dungeons/prepare")({
 });
 function PrepareRun() {
   const search = Route.useSearch();
+  const realm = dungeonCatalog.find((entry) => entry.key === search.key);
   const navigate = useNavigate();
   const [{ data: characters }, { data: config }] = useSuspenseQueries({
     queries: [
@@ -48,8 +50,6 @@ function PrepareRun() {
   });
   const updatingBuild =
     equipping + unequipping + equippingGear + unequippingGear > 0;
-  const [editingId, setEditingId] = useState<string>();
-  const [buildTab, setBuildTab] = useState<"equipment" | "spells">("equipment");
   const partyIds =
     search.party ??
     characters
@@ -58,9 +58,6 @@ function PrepareRun() {
       .map((c) => c.id);
   const selectedIds = new Set(partyIds);
   const party = characters.filter((character) => selectedIds.has(character.id));
-  const editing =
-    party.find((character) => character.id === editingId) ?? party[0];
-  const unfilledPartySlots = Math.max(0, config.maxPartySize - party.length);
   const enter = useMutation(
     trpc.dungeon.enterDungeon.mutationOptions({
       onSuccess: async (run) => {
@@ -89,55 +86,33 @@ function PrepareRun() {
         <Link className="expedition-back" to="/dungeons">
           ← All expeditions
         </Link>
-        <header className="expedition-title">
-          <div>
-            <p className="expedition-eyebrow">
-              Field guide / Prepare your expedition
-            </p>
-            <h1>{config.name}</h1>
-            <p>
-              {search.key === nature.key
-                ? "Beyond the mossgate, the old forest stirs. Choose the two who will answer it."
-                : config.description}
-            </p>
-          </div>
-          <span className="expedition-seal" aria-hidden="true">
-            {config.availableEnemies.length}
-            <small>WAVES</small>
-          </span>
-        </header>
+        <ExpeditionTitle
+          realm={search.key}
+          eyebrow={`${config.availableEnemies.length} waves${realm ? ` · Suggested level ${realm.recommendedMinLevel}–${realm.recommendedMaxLevel}` : ""}`}
+          title={config.name}
+        >
+          {realm?.flavor ?? config.description}
+        </ExpeditionTitle>
         <WaveTrail dungeonKey={search.key} waves={config.availableEnemies} />
-        <p className="expedition-muted">
-          Between encounters, choose from paths discovered for this expedition.
-          Find shrines, challenge elites, or seek treasure. Rare rooms appear
-          less often; each new run brings a different map.
-        </p>
         <div className="expedition-layout">
           <section>
             <div className="expedition-section-heading">
-              <div>
-                <small>01 / Assemble</small>
-                <h2>Choose your party</h2>
-              </div>
+              <h2>Choose your party</h2>
               <span
                 className="expedition-slot-status"
-                data-empty={unfilledPartySlots > 0}
+                data-empty={party.length < config.maxPartySize}
               >
                 {party.length}/{config.maxPartySize} in party
-                {unfilledPartySlots > 0
-                  ? ` · ${unfilledPartySlots} empty`
-                  : " · Full"}
               </span>
             </div>
-            <p className="expedition-muted">
-              Health and mana carry between waves. A new expedition starts with
-              recovered resources.
-              {search.key === nature.key ? " Recommended: level 5–6." : ""}
-            </p>
             {characters.length === 0 ? (
               <p>
-                Create a character in <Link to="/characters">your roster</Link>{" "}
-                to begin.
+                <Link
+                  className="rpg-button rpg-button-primary"
+                  to="/characters"
+                >
+                  Create your first adventurer →
+                </Link>
               </p>
             ) : (
               <div className="expedition-roster">
@@ -147,33 +122,32 @@ function PrepareRun() {
                     <PartyCard
                       key={character.id}
                       character={character}
+                      party={characters}
                       selected={selectedIds.has(character.id)}
                       onSelect={() => toggle(character.id)}
-                    />
+                    >
+                      {selectedIds.has(character.id) && (
+                        <PreparationBuild character={character} party={party} />
+                      )}
+                    </PartyCard>
                   ))}
               </div>
             )}
           </section>
           <aside className="expedition-prep-side">
             <div className="expedition-departure">
-              <small>When you're ready</small>
-              <h2>Begin the expedition.</h2>
-              {search.key === nature.key && (
-                <p>
-                  The Elder Treant drops an Iron Cuirass. Defeat the Oakwarden
-                  to earn its staff and Nature’s Embrace for your next build.
-                </p>
-              )}
-              <p>
+              <h2>
                 {party.length
-                  ? party.map((character) => character.name).join(" & ")
-                  : "Choose at least one adventurer."}
+                  ? party.map((hero) => hero.name).join(" & ")
+                  : "No party selected"}
+              </h2>
+              <p>
+                Start at full health and mana. Both carry over between waves.
               </p>
               <PartyReadiness
                 party={party}
                 maxPartySize={config.maxPartySize}
               />
-              <CreateSharedPreparation dungeonKey={search.key} />
               <button
                 className="rpg-button rpg-button-primary expedition-button"
                 disabled={
@@ -194,62 +168,14 @@ function PrepareRun() {
                   {enter.error.message}
                 </p>
               )}
+              <CreateSharedPreparation dungeonKey={search.key} />
             </div>
-            {editing && (
-              <>
-                <div
-                  className="expedition-tabs"
-                  aria-label="Choose character to equip"
-                >
-                  {party.map((character) => (
-                    <button
-                      key={character.id}
-                      aria-pressed={editing.id === character.id}
-                      onClick={() => setEditingId(character.id)}
-                    >
-                      {character.name}
-                      <span
-                        className="expedition-tab-slots"
-                        data-empty={emptySpellSlots(character) > 0}
-                      >
-                        {emptySpellSlots(character) > 0
-                          ? `${emptySpellSlots(character)} empty`
-                          : "✓ Full"}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <div
-                  className="expedition-build-tabs"
-                  aria-label="Build section"
-                >
-                  <button
-                    aria-pressed={buildTab === "equipment"}
-                    onClick={() => setBuildTab("equipment")}
-                  >
-                    Gear & appearance
-                  </button>
-                  <button
-                    aria-pressed={buildTab === "spells"}
-                    onClick={() => setBuildTab("spells")}
-                  >
-                    Spell loadout
-                  </button>
-                </div>
-                {buildTab === "equipment" ? (
-                  <EquipmentLoadout
-                    key={editing.id}
-                    character={editing}
-                    party={party}
-                  />
-                ) : (
-                  <SpellLoadout
-                    key={editing.id}
-                    character={equipmentBuildPreview(editing)}
-                  />
-                )}
-              </>
-            )}
+            <p className="expedition-muted">
+              Each run reveals new paths to shrines, treasure and elite
+              encounters.{" "}
+              {search.key === nature.key &&
+                "Seek out the Elder Treant for an Iron Cuirass and the Oakwarden for its staff and Nature’s Embrace."}
+            </p>
           </aside>
         </div>
       </div>

@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InventoryBrowser } from "@/components/inventory-browser";
 import { RpgEmptyState } from "@/components/rpg-ui";
 import { parseLibrarySearch } from "@/features/library/library-search";
+import { CastDemo, type CastSample } from "@/features/library/cast-demo";
 
 export type OwnedSkill = {
   type: string;
@@ -20,6 +21,7 @@ export type OwnedSkill = {
   mana?: number;
   cooldown?: number;
   targeting?: string;
+  previewTargeting?: CastSample["targeting"];
 };
 
 export function OwnedSpellbook({
@@ -234,7 +236,7 @@ function SkillPage({ entry }: { entry: OwnedSkill }) {
             ? "Spell inscription"
             : "Passive inscription"}
         </span>
-        <SkillIcon type={entry.type} size={64} eager />
+        <SkillIcon type={entry.type} size={82} eager />
         <h2>{entry.name}</h2>
         <p>
           {entry.count} {entry.count === 1 ? "copy" : "copies"} in your
@@ -254,6 +256,16 @@ function SkillPage({ entry }: { entry: OwnedSkill }) {
         </dl>
       )}
       <p className="inventory-description">{entry.description}</p>
+      {entry.category === "spells" && entry.previewTargeting && (
+        <CastDemo
+          key={entry.type}
+          entry={{
+            type: entry.type,
+            name: entry.name,
+            targeting: entry.previewTargeting,
+          }}
+        />
+      )}
       {entry.targeting && (
         <section className="inventory-targeting">
           <h3>Targeting</h3>
@@ -261,10 +273,9 @@ function SkillPage({ entry }: { entry: OwnedSkill }) {
         </section>
       )}
       <footer>
-        <p>
-          Equip {entry.category === "spells" ? "spells" : "passive skills"} from
-          a character’s loadout.
-        </p>
+        <Link to="/characters">
+          Choose a character <ArrowUpRight size={16} />
+        </Link>
         <Link
           to="/library"
           search={parseLibrarySearch({

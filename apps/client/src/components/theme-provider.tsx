@@ -36,13 +36,14 @@ export function ThemeProvider({
     root.classList.remove("light", "dark");
 
     if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-
-      root.classList.add(systemTheme);
-      return;
+      const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+      const update = () => {
+        root.classList.toggle("dark", scheme.matches);
+        root.classList.toggle("light", !scheme.matches);
+      };
+      update();
+      scheme.addEventListener("change", update);
+      return () => scheme.removeEventListener("change", update);
     }
 
     root.classList.add(theme);

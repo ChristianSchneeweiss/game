@@ -2,7 +2,7 @@ import { trpc } from "@/utils/trpc";
 import "@/features/expedition/expedition.css";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { RunRewards } from "@/features/expedition/run-rewards";
 import { resultCopy } from "@/features/expedition/run-info";
 import {
@@ -30,6 +30,13 @@ function BattleResult() {
     ),
   );
   const [replay, setReplay] = useState(false);
+  const replayButton = useRef<HTMLButtonElement>(null);
+  const replayStart = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (!replay) return;
+    replayStart.current?.focus({ preventScroll: true });
+    replayStart.current?.scrollIntoView({ block: "start" });
+  }, [replay]);
   const run = context.data?.run;
   const victory = data.winner === "TEAM_A";
   const saved = Boolean(context.data?.attempt.completedAt);
@@ -81,10 +88,7 @@ function BattleResult() {
           <div className="expedition-layout">
             <section>
               <div className="expedition-section-heading">
-                <div>
-                  <small>After the encounter</small>
-                  <h2>The company</h2>
-                </div>
+                <h2>The company</h2>
               </div>
               <ResultParty
                 data={data}
@@ -121,6 +125,7 @@ function BattleResult() {
                 </p>
               )}
               <button
+                ref={replayButton}
                 className="expedition-replay-toggle"
                 onClick={() => setReplay(!replay)}
                 aria-expanded={replay}
@@ -132,15 +137,27 @@ function BattleResult() {
         </div>
       </main>
       {replay && (
-        <Suspense
-          fallback={
-            <div className="p-8" role="status">
-              Loading battle replay…
-            </div>
-          }
-        >
-          <ResultReplay data={data} />
-        </Suspense>
+        <section className="result-replay" aria-label="Recorded encounter">
+          <button
+            className="expedition-replay-toggle"
+            ref={replayStart}
+            onClick={() => {
+              setReplay(false);
+              replayButton.current?.focus();
+            }}
+          >
+            ↑ Return to results
+          </button>
+          <Suspense
+            fallback={
+              <div className="p-8" role="status">
+                Loading battle replay…
+              </div>
+            }
+          >
+            <ResultReplay data={data} />
+          </Suspense>
+        </section>
       )}
     </>
   );

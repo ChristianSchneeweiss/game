@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { ActorPortrait } from "@/components/game-art";
+import { ExpeditionTitle } from "./run-ui";
 import { PlayAgainTogether } from "@/features/social/play-again-together";
 import {
   prepSearch,
@@ -17,20 +19,14 @@ export function ResultHeading({
 }) {
   const copy = resultCopy(victory, context);
   return (
-    <header className="expedition-title">
-      <div>
-        <p className="expedition-eyebrow">{copy.eyebrow}</p>
-        <h1>{copy.title}</h1>
-        <p>{copy.description}</p>
-      </div>
-      <span
-        className="expedition-seal"
-        aria-label={victory ? "Victory" : "Defeat"}
-      >
-        {victory ? "✓" : "×"}
-        <small>{victory ? "VICTORY" : "DEFEAT"}</small>
-      </span>
-    </header>
+    <ExpeditionTitle
+      realm={context?.run.key}
+      outcome={victory ? "victory" : "defeat"}
+      eyebrow={copy.eyebrow}
+      title={victory ? "Victory" : "Defeat"}
+    >
+      {copy.description}
+    </ExpeditionTitle>
   );
 }
 export function ResultParty({
@@ -42,8 +38,8 @@ export function ResultParty({
   context?: BattleContext;
   pending: boolean;
 }) {
-  const names = new Map(
-    data.participants.map((entity) => [entity.id, entity.name]),
+  const participants = new Map(
+    data.participants.map((entity) => [entity.id, entity]),
   );
   const awards = new Map(
     context?.xpAwards.map((award) => [award.characterId, award.xp]),
@@ -52,9 +48,17 @@ export function ResultParty({
   return (
     <div className="expedition-result-party">
       {data.teamA.map((hero) => (
-        <div className="expedition-result-hero" key={hero.id}>
+        <div
+          className="expedition-result-hero"
+          data-fallen={hero.dead}
+          key={hero.id}
+        >
+          <ActorPortrait
+            actor={{ id: hero.id, team: "TEAM_A" }}
+            participants={data.participants}
+          />
           <div>
-            <strong>{names.get(hero.id) ?? hero.id}</strong>
+            <strong>{participants.get(hero.id)?.name ?? hero.id}</strong>
             <p>
               {hero.dead
                 ? "Fallen"

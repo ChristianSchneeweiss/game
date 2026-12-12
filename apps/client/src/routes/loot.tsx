@@ -8,7 +8,7 @@ import { RewardEntry } from "@/features/expedition/reward-entry";
 import { groupDrops } from "@/features/expedition/run-info";
 import { queryClient, trpc } from "@/utils/trpc";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { ArrowRight, Gift } from "lucide-react";
@@ -40,12 +40,10 @@ function RouteComponent() {
     }),
   );
   return (
-    <RpgPage>
-      <div className="space-y-8">
+    <RpgPage className="collection-room loot-room">
+      <div>
         <CollectionHeader
-          eyebrow="Your reward archive"
-          title="Spoils of the journey"
-          description="Claim your rewards, then equip spells and gear from your character’s loadout."
+          title="Battle spoils"
           summary={[
             { label: "Drops", value: isLoading ? "—" : (loot?.length ?? 0) },
             {
@@ -70,7 +68,14 @@ function RouteComponent() {
           <RpgEmptyState
             icon={<Gift className="size-8" />}
             title="No loot waiting"
-            copy="Finish battles and dungeons to start filling this reward archive."
+            copy="Win encounters to earn spells and gear."
+            action={
+              <Button asChild>
+                <Link to="/dungeons">
+                  Explore dungeons <ArrowRight />
+                </Link>
+              </Button>
+            }
           />
         ) : (
           loot && (
@@ -78,15 +83,14 @@ function RouteComponent() {
               {loot.map((entry) => (
                 <article key={entry.id} className="reward-bundle">
                   <header className="flex items-center justify-between gap-3">
-                    <h2>Reward Bundle</h2>
+                    <h2>Dropped {dayjs(entry.createdAt).fromNow()}</h2>
                     <span className="rpg-badge">
                       {entry.items.length} entries
                     </span>
                   </header>
                   <div className="reward-bundle-meta">
-                    <span>Dropped {dayjs(entry.createdAt).fromNow()}</span>
                     <span>
-                      Gold roll · not credited:{" "}
+                      Gold roll (not credited) ·{" "}
                       {typeof entry.gold === "number" ? entry.gold : "None"}
                     </span>
                   </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Character } from "@loot-game/game/base-entity";
-import { Brain, Heart, MoveUpRight, Swords, Zap } from "lucide-react";
+import { Brain, Heart, MoveUpRight, Swords } from "lucide-react";
+import { RpgMeter } from "@/components/rpg-ui";
 
 export const coreAttributes = [
   { key: "strength", label: "Strength", short: "STR", Icon: Swords },
@@ -9,32 +10,22 @@ export const coreAttributes = [
   { key: "intelligence", label: "Intelligence", short: "INT", Icon: Brain },
 ] as const;
 
-export function CharacterEmblem() {
-  return (
-    <div className="character-emblem" aria-hidden="true">
-      <Swords strokeWidth={1.2} />
-    </div>
-  );
-}
-
 export function CharacterVitals({ character }: { character: Character }) {
   return (
-    <dl className="character-vitals">
-      <div data-resource="health">
-        <dt>
-          <Heart size={14} aria-hidden="true" />
-          Health
-        </dt>
-        <dd>{character.health}</dd>
-      </div>
-      <div data-resource="mana">
-        <dt>
-          <Zap size={14} aria-hidden="true" />
-          Mana
-        </dt>
-        <dd>{character.mana}</dd>
-      </div>
-    </dl>
+    <div className="character-vitals">
+      <RpgMeter
+        label="Health"
+        value={character.health}
+        max={character.maxHealth}
+        tone="health"
+      />
+      <RpgMeter
+        label="Mana"
+        value={character.mana}
+        max={character.maxMana}
+        tone="mana"
+      />
+    </div>
   );
 }
 

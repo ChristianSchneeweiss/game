@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import {
   BookOpen,
+  LayoutGrid,
+  Table2,
   FlaskConical,
   Shield,
   Skull,
@@ -64,6 +66,7 @@ export function LibraryPage({
   search: LibrarySearch;
   onSearchChange: (search: LibrarySearch) => void;
 }) {
+  const [compare, setCompare] = useState(false);
   const [staticEntries] = useState(() => [
     ...createItemLibrary(),
     ...createPassiveLibrary(),
@@ -87,6 +90,14 @@ export function LibraryPage({
   const currentCategory = categories[search.category];
   const change = (patch: Partial<LibrarySearch>) =>
     onSearchChange({ ...search, ...patch });
+  const readEntry = (entry: LibraryEntry) => {
+    change({ entry: entry.type });
+    const detail = document.querySelector<HTMLElement>(".library-detail");
+    if (detail && window.matchMedia("(max-width: 850px)").matches) {
+      detail.focus({ preventScroll: true });
+      detail.scrollIntoView({ block: "start" });
+    }
+  };
   const inspect = (reference: LibraryReference) => {
     setRangeReset((value) => value + 1);
     onSearchChange(
@@ -126,16 +137,22 @@ export function LibraryPage({
     <main id="main-content" tabIndex={-1} className="rpg-page library-page">
       <div className="rpg-shell">
         <header className="library-heading">
-          <div>
-            <p className="library-eyebrow">
-              <BookOpen size={15} /> The affinity archive
-            </p>
-            <h1>Library</h1>
-            <p>Know every spell. Understand every build.</p>
-          </div>
-          <div className="library-total">
-            <strong>{entries.length}</strong>
-            <span>entries to explore</span>
+          <h1>Library</h1>
+          <div className="library-view" role="group" aria-label="Library view">
+            <button
+              type="button"
+              aria-pressed={!compare}
+              onClick={() => setCompare(false)}
+            >
+              <LayoutGrid size={17} /> Gallery
+            </button>
+            <button
+              type="button"
+              aria-pressed={compare}
+              onClick={() => setCompare(true)}
+            >
+              <Table2 size={17} /> Compare
+            </button>
           </div>
         </header>
         <div className="library-workspace">
@@ -210,25 +227,30 @@ export function LibraryPage({
               )}
             </div>
             <div className="library-content">
-              <div className="library-list">
+              <div
+                className="library-list"
+                data-view={compare ? "compare" : "gallery"}
+              >
                 {filtered.length ? (
                   familyGroups.length ? (
                     familyGroups.map((family) => (
                       <LibraryTable
                         key={family}
+                        compare={compare}
                         familyLabel={libraryFamilyLabel(family)}
                         entries={filtered.filter(
                           (entry) => entry.family === family,
                         )}
                         selected={selected?.type}
-                        onInspect={(entry) => change({ entry: entry.type })}
+                        onInspect={readEntry}
                       />
                     ))
                   ) : (
                     <LibraryTable
+                      compare={compare}
                       entries={filtered}
                       selected={selected?.type}
-                      onInspect={(entry) => change({ entry: entry.type })}
+                      onInspect={readEntry}
                     />
                   )
                 ) : (
@@ -316,11 +338,13 @@ function LibraryPreview({
 
 function LibraryTable({
   entries,
+  compare,
   selected,
   onInspect,
   familyLabel,
 }: {
   entries: LibraryEntry[];
+  compare: boolean;
   selected?: string;
   onInspect: (entry: LibraryEntry) => void;
   familyLabel?: string;
@@ -384,7 +408,7 @@ function LibraryTable({
                   aria-pressed={entry.type === selected}
                   onClick={() => onInspect(entry)}
                 >
-                  <LibraryIcon entry={entry} />
+                  <LibraryIcon entry={entry} size={compare ? 40 : 66} />
                   <span>{entry.name}</span>
                 </button>
               </th>

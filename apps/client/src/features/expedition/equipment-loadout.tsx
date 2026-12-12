@@ -17,12 +17,14 @@ const EquipmentPreviewScene = lazy(() => import("./equipment-preview-scene"));
 export function EquipmentLoadout({
   character,
   party,
+  initialSlot = "WEAPON",
 }: {
   character: Character;
   party: Character[];
+  initialSlot?: EquipmentSlot;
 }) {
   const collection = useQuery(trpc.getMyEquipment.queryOptions());
-  const [slot, setSlot] = useState<EquipmentSlot>("WEAPON");
+  const [slot, setSlot] = useState<EquipmentSlot>(initialSlot);
   const [previewId, setPreviewId] = useState<string>();
   const onSaved = async () => {
     await refreshBuilds();
@@ -96,7 +98,6 @@ export function EquipmentLoadout({
         {EQUIPMENT_SLOTS.map((value) => (
           <button
             key={value}
-            aria-label={`Select ${value.toLowerCase()} slot`}
             aria-pressed={slot === value}
             onClick={() => {
               setSlot(value);

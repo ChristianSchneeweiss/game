@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
@@ -36,6 +36,7 @@ export function InventoryBrowser({
   children: ReactNode;
 }) {
   const [detailOpen, setDetailOpen] = useState(false);
+  const indexId = useId();
   const selectedButton = useRef<HTMLButtonElement | null>(null);
   const isMobile = useIsMobile();
   const selected = entries.find((entry) => entry.id === selectedId);
@@ -43,33 +44,40 @@ export function InventoryBrowser({
   return (
     <Dialog open={isMobile && detailOpen} onOpenChange={setDetailOpen}>
       <div className="inventory-layout">
-        <div className="inventory-index" aria-label={label}>
+        <div className="inventory-index" role="group" aria-label={label}>
           {entries.map((entry) => {
-            const row = (
+            const metadataId = `${indexId}-${entry.id}`;
+            const inspect = (
               <button
                 type="button"
-                className="inventory-row"
                 aria-label={entry.label ?? `Inspect ${entry.title}`}
+                aria-describedby={metadataId}
                 aria-pressed={entry.id === selectedId}
                 onClick={(event) => {
                   onSelect(entry.id);
                   selectedButton.current = event.currentTarget;
                 }}
               >
-                {entry.icon}
-                <span className="inventory-row-copy">
-                  <strong>{entry.title}</strong>
-                  <span>{entry.metadata}</span>
-                </span>
-                {entry.trailing}
+                <strong>{entry.title}</strong>
               </button>
             );
-            return isMobile ? (
-              <DialogTrigger key={entry.id} asChild>
-                {row}
-              </DialogTrigger>
-            ) : (
-              <div key={entry.id}>{row}</div>
+            return (
+              <div
+                key={entry.id}
+                className="inventory-row"
+                data-selected={entry.id === selectedId}
+              >
+                {entry.icon}
+                <div className="inventory-row-copy">
+                  {isMobile ? (
+                    <DialogTrigger asChild>{inspect}</DialogTrigger>
+                  ) : (
+                    inspect
+                  )}
+                  <span id={metadataId}>{entry.metadata}</span>
+                </div>
+                {entry.trailing}
+              </div>
             );
           })}
         </div>

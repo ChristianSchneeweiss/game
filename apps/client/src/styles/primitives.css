@@ -34,34 +34,12 @@
   .rpg-panel {
     position: relative;
     min-width: 0;
-    border: 1px solid var(--rpg-border-bronze);
+    border-block: 1px solid var(--rpg-line);
     border-radius: var(--radius);
     background:
-      linear-gradient(125deg, #ffffff02, transparent 60%),
+      linear-gradient(125deg, #93d4e912, transparent 42%),
       var(--rpg-panel-stone);
     box-shadow: var(--rpg-shadow-panel);
-  }
-  .rpg-panel::before,
-  .rpg-panel::after {
-    content: "";
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    pointer-events: none;
-    border-color: var(--rpg-text-main);
-    opacity: 0.7;
-  }
-  .rpg-panel::before {
-    top: -1px;
-    left: -1px;
-    border-top: 2px solid;
-    border-left: 2px solid;
-  }
-  .rpg-panel::after {
-    bottom: -1px;
-    right: -1px;
-    border-bottom: 2px solid;
-    border-right: 2px solid;
   }
   .rpg-panel-content {
     position: relative;
@@ -128,7 +106,7 @@
     min-width: 0;
     padding: 1rem;
     border: 1px solid var(--rpg-line);
-    background: #10171055;
+    background: #04111b66;
   }
   .rpg-empty-state {
     min-width: 0;
@@ -206,8 +184,8 @@
     padding: 0.65rem 1rem;
     border: 1px solid var(--rpg-border-gold);
     border-radius: var(--radius);
-    font: 600 0.72rem/1.5 var(--rpg-font-display);
-    letter-spacing: 0.045em;
+    font: 600 0.98rem/1.25 var(--rpg-font-body);
+    letter-spacing: 0.008em;
     text-align: center;
     overflow-wrap: anywhere;
     transition:
@@ -222,9 +200,13 @@
     pointer-events: none;
   }
   .rpg-button-primary {
+    border-color: #ffdfa1;
     color: #171c13;
-    background: linear-gradient(110deg, #c1a669, #e0c88d, #c1a669);
-    box-shadow: inset 0 0 0 3px #171c131f;
+    background: linear-gradient(#ffe7ac, #e8ba6e);
+    box-shadow:
+      inset 0 0 0 2px #f7d99b,
+      inset 0 0 0 3px #4a2d0847,
+      0 4px 18px #0005;
   }
   .rpg-button-primary:hover {
     background: #e4cd95;
@@ -234,8 +216,9 @@
     background: var(--rpg-panel-stone-soft);
   }
   .rpg-button-outline {
-    color: var(--rpg-gold);
-    background: transparent;
+    color: var(--rpg-text-main);
+    border-color: var(--rpg-border-bronze);
+    background: #04111b66;
   }
   .rpg-button-ghost {
     color: var(--rpg-text-muted);
@@ -269,7 +252,7 @@
   }
   .rpg-button-sm {
     padding: 0.4rem 0.7rem;
-    font-size: 0.68rem;
+    font-size: 0.875rem;
   }
   .rpg-button-lg {
     min-height: 48px;
@@ -288,7 +271,7 @@
     padding: 0.55rem 0.75rem;
     border: 1px solid var(--rpg-border-gold);
     border-radius: var(--radius);
-    background: #0e150f;
+    background: var(--rpg-bg-1);
     color: var(--rpg-text-main);
     font: 1rem var(--rpg-font-body);
   }
@@ -477,7 +460,8 @@
   box-shadow: inset 3px 0 var(--rpg-gold);
   background: var(--rpg-selected);
 }
-.spell-action-select {
+.spell-action-trigger {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -485,28 +469,31 @@
   flex: 1;
   padding: 0.35rem;
   text-align: left;
-  cursor: pointer;
 }
 .spell-action-select:disabled {
-  cursor: default;
-}
-.spell-action-select:disabled .spell-action-name {
   color: var(--rpg-text-muted);
 }
-.spell-action-select:enabled:hover {
+.spell-action-trigger:has(.spell-action-select:enabled:hover) {
   background: var(--rpg-selected);
 }
 .spell-action-copy {
   min-width: 0;
   flex: 1;
 }
-.spell-action-name {
+.spell-action-select {
   display: block;
+  width: 100%;
+  text-align: left;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 1rem;
   color: var(--rpg-text-main);
+}
+.spell-action-select::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 .spell-action-meta {
   display: flex;

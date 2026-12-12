@@ -57,7 +57,7 @@ export function gridCameraZoom(
   viewportHeight: number,
 ) {
   return Math.min(
-    viewportWidth / (width * TILE_SIZE + 4),
-    viewportHeight / (height * TILE_SIZE * 0.8 + 6),
+    viewportWidth / (width * TILE_SIZE + 1.6),
+    viewportHeight / (height * TILE_SIZE * 0.685 + 4.2),
   );
 }
