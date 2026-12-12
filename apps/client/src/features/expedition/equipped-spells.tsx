@@ -2,65 +2,44 @@ import { SkillIcon } from "@/components/skill-icon";
 import type { Character } from "@loot-game/game/base-entity";
 import { createSpellFromType } from "@loot-game/game/spells/base/spell-from-type";
 import type { Spell } from "@loot-game/game/types";
-import { readable } from "./run-info";
-import { spellSlots } from "./spell-slot-info";
+import { X } from "lucide-react";
+import { formatSpellText } from "./spell-slot-info";
 
 type Props = {
-  spells: Pick<Spell["config"], "id" | "type">[];
+  spells: Spell["config"][];
   character: Character;
   busy: boolean;
-  onRemove: (spellId: string) => void;
+  onRemove: (spellId: string, name: string) => void;
 };
 
 export function EquippedSpells({ spells, character, busy, onRemove }: Props) {
-  const empty = Math.max(0, spellSlots.length - spells.length);
   return (
     <>
-      <div
-        className="expedition-loadout-notice"
-        data-empty={empty > 0}
-        role="status"
-      >
-        {empty > 0
-          ? `${empty} empty spell ${empty === 1 ? "slot" : "slots"}. Choose from your collection below to fill your loadout.`
-          : "All four slots are filled. Remove a spell to make room for a different one."}
-      </div>
-      <div className="expedition-spell-list">
-        {spells.map((spell, index) => (
+      <p className="expedition-basic-attack">
+        <SkillIcon type="basic-attack" size={24} />
+        Basic Attack uses no slot.
+      </p>
+      <div className="equipped-spell-list">
+        {spells.map((spell) => (
           <div className="expedition-spell" data-equipped="true" key={spell.id}>
             <SkillIcon type={spell.type} size={42} />
-            <div>
-              <small className="expedition-spell-state">
-                ✓ Slot {index + 1} · Equipped
-              </small>
-              <strong>{readable(spell.type)}</strong>
+            <details>
+              <summary>{spell.name}</summary>
               <p>
-                {
+                {formatSpellText(
                   createSpellFromType(spell.id, spell.type).description(
                     character,
-                  ).text
-                }
+                  ).text,
+                )}
               </p>
-            </div>
+            </details>
             <button
               disabled={busy}
-              onClick={() => onRemove(spell.id)}
-              aria-label={`Unequip ${readable(spell.type)}`}
+              onClick={() => onRemove(spell.id, spell.name)}
+              aria-label={`Unequip ${spell.name}`}
             >
-              Remove
+              <X size={16} aria-hidden="true" />
             </button>
-          </div>
-        ))}
-        {spellSlots.slice(spells.length).map((slot) => (
-          <div className="expedition-empty-spell" key={slot}>
-            <span className="expedition-empty-icon" aria-hidden="true">
-              +
-            </span>
-            <div>
-              <small>Slot {slot} · Empty</small>
-              <strong>No spell equipped</strong>
-              <p>Equip a spell from your collection below.</p>
-            </div>
           </div>
         ))}
       </div>

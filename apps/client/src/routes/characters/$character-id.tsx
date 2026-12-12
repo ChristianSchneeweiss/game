@@ -3,9 +3,10 @@ import type { EquipmentSlot } from "@loot-game/game/items/equipment/equipment";
 import { useUser } from "@clerk/clerk-react";
 import { CharacterAiControl } from "./-components/character-ai-control";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import {
+  ArrowUpRight,
   ChartNoAxesColumnIncreasing,
   Flag,
   Shield,
@@ -17,6 +18,7 @@ import Loader from "@/components/loader";
 import { RpgBackLink, RpgEmptyState, RpgPage } from "@/components/rpg-ui";
 import { SkillIcon } from "@/components/skill-icon";
 import { EquipmentLoadout } from "@/features/expedition/equipment-loadout";
+import { SpellLoadout } from "@/features/expedition/spell-loadout";
 import { ConsumableLoadout } from "@/features/armoury/consumable-loadout";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/status";
@@ -61,9 +63,6 @@ function RouteComponent() {
       { staleTime: 60_000 },
     ),
   );
-  const spells = useQuery(
-    trpc.getMySpells.queryOptions(undefined, { staleTime: 60_000 }),
-  );
   const passives = useQuery(
     trpc.getMyPassiveSkills.queryOptions(undefined, { staleTime: 60_000 }),
   );
@@ -81,9 +80,6 @@ function RouteComponent() {
       queryClient.invalidateQueries(trpc.getMyPassiveSkills.queryOptions()),
     ]);
   };
-  const spellEquip = useMutation(
-    trpc.character.equipSpell.mutationOptions({ onSuccess: onBuildChanged }),
-  );
   const passiveEquip = useMutation(
     trpc.character.equipPassiveSkill.mutationOptions({
       onSuccess: onBuildChanged,
@@ -203,6 +199,15 @@ function RouteComponent() {
                 className="character-build-columns"
                 data-loadout={activeTab !== "stats"}
               >
+                {activeTab === "spells" && (
+                  <div className="character-spell-loadout">
+                    <SpellLoadout key={character.id} character={character} />
+                    <Link className="character-collection-link" to="/spells">
+                      Open spellbook
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
                 <CharacterCard
                   key={character.id}
                   character={character}
@@ -211,34 +216,6 @@ function RouteComponent() {
                 />
                 {activeTab === "spells" && (
                   <div className="character-reserves">
-                    <CharacterReserve
-                      title="Available spells"
-                      loading={spells.isLoading}
-                      error={spells.error}
-                      onRetry={() => void spells.refetch()}
-                      pending={spellEquip.isPending}
-                      emptyCopy="No unequipped spells. Find more in dungeon rewards."
-                      items={(spells.data?.all ?? [])
-                        .filter((spell) => spell.equippedBy === null)
-                        .map((spell) => ({
-                          id: spell.id,
-                          title: formatCharacterLabel(spell.type),
-                          meta: `${spell.description.manaCost} mana · ${spell.description.cooldown} cooldown`,
-                          description: spell.description.text,
-                          icon: <SkillIcon type={spell.type} size={40} />,
-                        }))}
-                      onEquip={(id, title) =>
-                        equip(
-                          () =>
-                            spellEquip.mutateAsync({
-                              characterId,
-                              spellId: id,
-                            }),
-                          title,
-                        )
-                      }
-                      link={{ to: "/spells", label: "Open spellbook" }}
-                    />
                     <CharacterReserve
                       title="Available passive skills"
                       loading={passives.isLoading}

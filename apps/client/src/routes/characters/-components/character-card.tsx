@@ -7,7 +7,6 @@ import {
   Footprints,
   Gem,
   Hand,
-  LockKeyhole,
   Shield,
   Shirt,
   Swords,
@@ -46,9 +45,6 @@ export function CharacterCard({
   tab?: CharacterDetailTab;
   onBuildChanged: () => Promise<void>;
 }) {
-  const spellRemoval = useMutation(
-    trpc.character.unequipSpell.mutationOptions({ onSuccess: onBuildChanged }),
-  );
   const passiveRemoval = useMutation(
     trpc.character.unequipPassiveSkill.mutationOptions({
       onSuccess: onBuildChanged,
@@ -122,42 +118,6 @@ export function CharacterCard({
         <>
           <section className="character-build-panel">
             <CharacterSectionHeading
-              title="Equipped spells"
-              aside={
-                <span className="character-section-count">
-                  {character.spells.length}
-                </span>
-              }
-            >
-              The abilities this adventurer takes into battle.
-            </CharacterSectionHeading>
-            <div className="character-equipped-list">
-              {character.spells.length === 0 ? (
-                <p className="character-inline-empty">No spells equipped.</p>
-              ) : (
-                character.spells.map((spell) => (
-                  <EquippedSkill
-                    key={spell.config.id}
-                    icon={<SkillIcon type={spell.config.type} size={40} />}
-                    title={spell.config.name}
-                    locked={spell.config.type === "basic-attack"}
-                    pending={spellRemoval.isPending}
-                    onRemove={() =>
-                      remove(
-                        () =>
-                          spellRemoval.mutateAsync({
-                            spellId: spell.config.id,
-                          }),
-                        spell.config.name,
-                      )
-                    }
-                  />
-                ))
-              )}
-            </div>
-          </section>
-          <section className="character-build-panel">
-            <CharacterSectionHeading
               title="Passive skills"
               aside={
                 <span className="character-section-count">
@@ -202,13 +162,11 @@ export function CharacterCard({
 function EquippedSkill({
   icon,
   title,
-  locked,
   pending,
   onRemove,
 }: {
   icon: ReactNode;
   title: string;
-  locked?: boolean;
   pending: boolean;
   onRemove: () => Promise<void>;
 }) {
@@ -217,27 +175,17 @@ function EquippedSkill({
       {icon}
       <div>
         <h3>{title}</h3>
-        <p>{locked ? "Always equipped" : "Equipped"}</p>
+        <p>Equipped</p>
       </div>
-      {locked ? (
-        <span
-          className="character-locked"
-          title="Basic Attack is always equipped"
-        >
-          <LockKeyhole size={15} aria-hidden="true" />
-          <span className="sr-only">Locked</span>
-        </span>
-      ) : (
-        <Button
-          size="icon"
-          variant="ghost"
-          disabled={pending}
-          aria-label={`Unequip ${title}`}
-          onClick={() => void onRemove()}
-        >
-          <X size={16} />
-        </Button>
-      )}
+      <Button
+        size="icon"
+        variant="ghost"
+        disabled={pending}
+        aria-label={`Unequip ${title}`}
+        onClick={() => void onRemove()}
+      >
+        <X size={16} />
+      </Button>
     </div>
   );
 }

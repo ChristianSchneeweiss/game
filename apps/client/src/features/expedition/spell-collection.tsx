@@ -2,65 +2,67 @@ import { SkillIcon } from "@/components/skill-icon";
 import type { Character } from "@loot-game/game/base-entity";
 import { createSpellFromType } from "@loot-game/game/spells/base/spell-from-type";
 import type { Spell } from "@loot-game/game/types";
+import type { RefObject } from "react";
+import { LoadoutIcon } from "./loadout-icon";
 import { readable } from "./run-info";
+import { formatSpellText } from "./spell-slot-info";
 
 type Props = {
   spells: Pick<Spell["config"], "id" | "type">[];
   character: Character;
+  dropTarget: RefObject<HTMLDivElement | null>;
   slotsFull: boolean;
   busy: boolean;
-  onEquip: (spellId: string) => void;
+  onEquip: (spellId: string, name: string) => void;
 };
 
 export function SpellCollection({
   spells,
   character,
+  dropTarget,
   slotsFull,
   busy,
   onEquip,
 }: Props) {
+  if (!spells.length)
+    return (
+      <p className="expedition-muted">
+        No unequipped spells. Find more in dungeon rewards.
+      </p>
+    );
+  const canEquip = !busy && !slotsFull;
   return (
-    <details className="expedition-collection" open={!slotsFull || undefined}>
-      <summary>
-        Not equipped · {spells.length} spells in your collection
-      </summary>
-      {spells.length === 0 ? (
-        <p className="expedition-muted">
-          Claim spell drops after battles to grow your collection.
-        </p>
-      ) : (
-        <div className="expedition-spell-list">
-          {spells.map((spell) => (
-            <div
-              className="expedition-spell"
-              data-equipped="false"
-              key={spell.id}
+    <div className="expedition-spell-list">
+      {spells.map((spell) => {
+        const ability = createSpellFromType(spell.id, spell.type);
+        const { manaCost, cooldown, text } = ability.description(character);
+        const equip = () => onEquip(spell.id, ability.config.name);
+        return (
+          <div className="expedition-spell" key={spell.id}>
+            <LoadoutIcon
+              name={ability.config.name}
+              target={dropTarget}
+              onEquip={canEquip ? equip : undefined}
             >
               <SkillIcon type={spell.type} size={42} />
-              <div>
-                <small className="expedition-spell-state">
-                  In collection · Not equipped
-                </small>
-                <strong>{readable(spell.type)}</strong>
-                <p>
-                  {
-                    createSpellFromType(spell.id, spell.type).description(
-                      character,
-                    ).text
-                  }
-                </p>
-              </div>
-              <button
-                disabled={busy || slotsFull}
-                onClick={() => onEquip(spell.id)}
-                aria-label={`Equip ${readable(spell.type)}`}
-              >
-                {slotsFull ? "Slots full" : "Equip +"}
-              </button>
+            </LoadoutIcon>
+            <div>
+              <strong>{ability.config.name}</strong>
+              <small className="expedition-spell-state">
+                {manaCost} mana · {cooldown} cooldown
+              </small>
+              <p>{formatSpellText(text)}</p>
             </div>
-          ))}
-        </div>
-      )}
-    </details>
+            <button
+              disabled={!canEquip}
+              onClick={equip}
+              aria-label={`Equip ${readable(spell.type)}`}
+            >
+              Equip
+            </button>
+          </div>
+        );
+      })}
+    </div>
   );
 }

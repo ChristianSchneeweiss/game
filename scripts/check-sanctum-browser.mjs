@@ -217,10 +217,69 @@ try {
       await workshop
         .getByRole("region", { name: "Mira's spell loadout" })
         .waitFor();
+      const source = workshop.getByTitle("Drag Storm Pulse to equip");
+      const target = workshop.locator(".spell-drop");
+      await source.hover();
+      await page.mouse.down();
+      await target.hover();
+      await workshop.locator('.spell-drop[data-drop-state="over"]').waitFor();
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      assert.ok(await workshop.isVisible());
+      assert.equal(await page.locator("[data-drag-preview]").count(), 0);
+      await source.dragTo(target);
+      await workshop
+        .getByRole("button", { name: "Unequip Storm Pulse" })
+        .waitFor();
+      assert.equal(await commandCount(page, "character.equipSpell"), 1);
+      check(
+        "Escape cancels a spell drag without closing the loadout or saving",
+      );
       await page.keyboard.press("Escape");
       await workshop.waitFor({ state: "detached" });
       assert.equal(await commandCount(page, "dungeon.enterDungeon"), 0);
       check("scouting and editing a loadout keep the party in preparation");
+      await page.close();
+    }
+    {
+      const page = await open("/characters/hero?tab=equipment");
+      const sword = page.getByTitle("Drag Iron Sword to equip");
+      const slots = page.locator(".expedition-equipment-slots");
+      const weapon = slots.getByRole("button", { name: /WEAPON/ });
+      await sword.dragTo(slots.getByRole("button", { name: /ARMOR/ }));
+      assert.equal(await weapon.getAttribute("aria-pressed"), "true");
+      await sword.dragTo(weapon);
+      await page.getByRole("button", { name: "Unequip Iron Sword" }).waitFor();
+      assert.equal(await commandCount(page, "character.equipEquipment"), 1);
+      assert.equal(await sword.count(), 0);
+      assert.equal(await page.locator("[data-drop-state]").count(), 0);
+      check(
+        "gear only drops on the matching slot and replaces its previous item once",
+      );
+      await page.getByRole("tab", { name: "Spells", exact: true }).click();
+      await page
+        .getByTitle("Drag Storm Pulse to equip")
+        .dragTo(page.locator(".spell-drop"));
+      await page.getByRole("button", { name: "Unequip Storm Pulse" }).waitFor();
+      const lastSpell = page.getByRole("button", {
+        name: "Equip rootgrasp",
+        exact: true,
+        disabled: false,
+      });
+      await lastSpell.focus();
+      await page.keyboard.press("Enter");
+      await page.getByText("Remove a spell to free up a slot.").waitFor();
+      assert.equal(
+        await page.locator(".expedition-loadout .loadout-handle").count(),
+        0,
+      );
+      assert.equal(await page.locator(".spell-drop").count(), 0);
+      assert.equal(await commandCount(page, "character.equipSpell"), 2);
+      await page.getByRole("button", { name: "Unequip Storm Pulse" }).click();
+      await page.getByTitle("Drag Storm Pulse to equip").waitFor();
+      check(
+        "spell drops and keyboard equip share four slots and removal restores dragging",
+      );
       await page.close();
     }
     {

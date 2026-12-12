@@ -1,13 +1,19 @@
 import { trpc } from "@/utils/trpc";
 import type { Character } from "@loot-game/game/base-entity";
+import { equipmentBuildPreview } from "@loot-game/game/items/equipment/build-preview";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { spellSlots } from "./spell-slot-info";
+import { useRef } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { slottedSpells, spellSlots } from "./spell-slot-info";
 import { SpellSlotStatus } from "./spell-slot-status";
 import { SpellCollection } from "./spell-collection";
 import { EquippedSpells } from "./equipped-spells";
 import { refreshBuilds } from "./refresh-builds";
+import "./expedition.css";
 
 export function SpellLoadout({ character }: { character: Character }) {
+  const dropTarget = useRef<HTMLDivElement>(null);
   const spells = useQuery(trpc.getMySpells.queryOptions());
   const equip = useMutation(
     trpc.character.equipSpell.mutationOptions({ onSuccess: refreshBuilds }),
@@ -15,52 +21,77 @@ export function SpellLoadout({ character }: { character: Character }) {
   const unequip = useMutation(
     trpc.character.unequipSpell.mutationOptions({ onSuccess: refreshBuilds }),
   );
-  const equipped =
-    spells.data?.all.filter((spell) => spell.equippedBy === character.id) ?? [];
-  const available = spells.data?.all.filter((spell) => !spell.equippedBy) ?? [];
+  const preview = equipmentBuildPreview(character);
+  const equipped = slottedSpells(character).map((spell) => spell.config);
+  const available =
+    spells.data?.all.filter(
+      (spell) => !spell.equippedBy && spell.type !== "basic-attack",
+    ) ?? [];
+  const slotsFull = equipped.length >= spellSlots.length;
   const busy = equip.isPending || unequip.isPending;
-  const error = equip.error ?? unequip.error ?? spells.error;
+  const error = equip.error ?? unequip.error;
   return (
     <section
       className="expedition-loadout"
       aria-label={`${character.name}'s spell loadout`}
     >
       <div className="expedition-section-heading">
-        <div>
-          <small>Spell loadout</small>
-          <h3>{character.name}'s spellbook</h3>
-        </div>
-        {spells.data && <SpellSlotStatus count={equipped.length} />}
+        <h2>Equipped spells</h2>
+        <span role="status">
+          <SpellSlotStatus count={equipped.length} />
+        </span>
       </div>
-      <p className="expedition-muted">
-        Basic Attack is always available. Equip up to four additional spells.
-      </p>
+      <EquippedSpells
+        spells={equipped}
+        character={preview}
+        busy={busy}
+        onRemove={(spellId, name) => {
+          equip.reset();
+          unequip.mutate(
+            { spellId },
+            { onSuccess: () => toast.success(`Unequipped ${name}.`) },
+          );
+        }}
+      />
+      {slotsFull ? (
+        <p className="expedition-muted">Remove a spell to free up a slot.</p>
+      ) : available.length > 0 && !spells.isError ? (
+        <div ref={dropTarget} className="loadout-slot spell-drop">
+          <span aria-hidden="true">+</span>
+          <span>Drag an icon here or choose Equip.</span>
+        </div>
+      ) : null}
       {error && (
         <p role="alert" className="expedition-error">
           {error.message}
         </p>
       )}
-      {spells.isPending ? (
+      <h2>Available spells</h2>
+      {spells.isError ? (
+        <div role="alert" className="expedition-error">
+          Could not load your spell collection.{" "}
+          <Button variant="outline" onClick={() => void spells.refetch()}>
+            Try again
+          </Button>
+        </div>
+      ) : spells.isPending ? (
         <p role="status">Opening your spell collection…</p>
-      ) : spells.data ? (
-        <>
-          <EquippedSpells
-            spells={equipped}
-            character={character}
-            busy={busy}
-            onRemove={(spellId) => unequip.mutate({ spellId })}
-          />
-          <SpellCollection
-            spells={available}
-            character={character}
-            slotsFull={equipped.length >= spellSlots.length}
-            busy={busy}
-            onEquip={(spellId) =>
-              equip.mutate({ characterId: character.id, spellId })
-            }
-          />
-        </>
-      ) : null}
+      ) : (
+        <SpellCollection
+          spells={available}
+          character={preview}
+          dropTarget={dropTarget}
+          slotsFull={slotsFull}
+          busy={busy}
+          onEquip={(spellId, name) => {
+            unequip.reset();
+            equip.mutate(
+              { characterId: character.id, spellId },
+              { onSuccess: () => toast.success(`Equipped ${name}.`) },
+            );
+          }}
+        />
+      )}
     </section>
   );
 }

@@ -1,0 +1,40 @@
+.loadout-handle {
+  display: inline-grid;
+  flex: none;
+  width: 44px;
+  justify-items: center;
+  color: var(--rpg-gold);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.loadout-handle > * {
+  pointer-events: none;
+}
+.loadout-handle[data-dragging] {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+.loadout-handle[data-drag-preview] {
+  transform: translateY(-36px) rotate(-5deg);
+  filter: drop-shadow(0 4px 8px #000b);
+}
+.loadout-handle[data-drag-preview] > svg {
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .loadout-handle:hover > :first-child {
+    outline: 1px solid var(--rpg-gold);
+    outline-offset: 1px;
+  }
+}
+.loadout-slot[data-drop-state] {
+  outline: 2px dashed var(--rpg-mana);
+  outline-offset: -2px;
+  cursor: grabbing;
+}
+.loadout-slot[data-drop-state="over"] {
+  outline: 2px solid var(--rpg-focus);
+  box-shadow: 0 0 14px #80d5f73b;
+}

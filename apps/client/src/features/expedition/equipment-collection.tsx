@@ -1,5 +1,5 @@
 import type { trpcClient } from "@/utils/trpc";
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import type { EquipmentSlot } from "@loot-game/game/items/equipment/equipment";
 import { equipmentSlotLabels } from "@loot-game/game/items/equipment/equipment-slots";
 import {
@@ -8,6 +8,7 @@ import {
 } from "@/lib/equipment-details";
 import { Select } from "@/components/ui/select";
 import { EquipmentIcon } from "./equipment-icon";
+import { LoadoutIcon } from "./loadout-icon";
 
 type OwnedEquipment = Awaited<
   ReturnType<typeof trpcClient.getMyEquipment.query>
@@ -16,6 +17,7 @@ type OwnedEquipment = Awaited<
 export function EquipmentCollection({
   items,
   slot,
+  dropTarget,
   characterId,
   currentId,
   previewId,
@@ -27,6 +29,7 @@ export function EquipmentCollection({
 }: {
   items: OwnedEquipment[];
   slot: EquipmentSlot;
+  dropTarget: RefObject<HTMLButtonElement | null>;
   characterId: string;
   currentId?: string;
   previewId?: string;
@@ -47,7 +50,16 @@ export function EquipmentCollection({
   return (
     <div className="expedition-gear-collection">
       <div className="expedition-gear-heading">
-        <small>{equipmentSlotLabels[slot]} in your collection</small>
+        <div>
+          <small>{equipmentSlotLabels[slot]} in your collection</small>
+          {filtered.some(
+            (entry) => !entry.equippedBy && entry.id !== currentId,
+          ) && (
+            <p>
+              Drag an icon to the {slot.toLowerCase()} slot or choose Equip.
+            </p>
+          )}
+        </div>
         <Select
           aria-label="Filter loadout by tier"
           value={tier}
@@ -74,7 +86,8 @@ export function EquipmentCollection({
           <EquipmentCollectionItem
             key={entry.id}
             entry={entry}
-            worn={entry.id === currentId}
+            dropTarget={dropTarget}
+            worn={entry.id === currentId || entry.equippedBy === characterId}
             elsewhere={Boolean(
               entry.equippedBy && entry.equippedBy !== characterId,
             )}
@@ -92,6 +105,7 @@ export function EquipmentCollection({
 
 function EquipmentCollectionItem({
   entry,
+  dropTarget,
   worn,
   elsewhere,
   previewing,
@@ -101,6 +115,7 @@ function EquipmentCollectionItem({
   onEquip,
 }: {
   entry: OwnedEquipment;
+  dropTarget: RefObject<HTMLButtonElement | null>;
   worn: boolean;
   elsewhere: boolean;
   previewing: boolean;
@@ -109,13 +124,21 @@ function EquipmentCollectionItem({
   onPreview: (id: string) => void;
   onEquip: (id: string) => void;
 }) {
+  const canEquip = !busy && !worn && !elsewhere;
+  const equip = () => onEquip(entry.id);
   return (
     <article
       className="expedition-gear-item"
       data-equipped={worn}
       data-preview={previewing}
     >
-      <EquipmentIcon type={entry.type} slot={entry.item.equipmentSlot} />
+      <LoadoutIcon
+        name={entry.item.name}
+        target={dropTarget}
+        onEquip={canEquip ? equip : undefined}
+      >
+        <EquipmentIcon type={entry.type} slot={entry.item.equipmentSlot} />
+      </LoadoutIcon>
       <div>
         <small data-tier={entry.item.tier}>
           Tier {entry.item.tier} ·{" "}
@@ -146,9 +169,9 @@ function EquipmentCollectionItem({
         </button>
         {!worn && (
           <button
-            disabled={busy || elsewhere}
+            disabled={!canEquip}
             aria-label={`Equip ${entry.item.name}`}
-            onClick={() => onEquip(entry.id)}
+            onClick={equip}
           >
             {saving ? "Saving…" : "Equip"}
           </button>

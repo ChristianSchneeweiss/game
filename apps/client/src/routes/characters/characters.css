@@ -198,13 +198,19 @@
 .character-build-panel {
   min-width: 0;
 }
+.character-spell-loadout {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
 .character-section-heading {
   flex-wrap: wrap;
   justify-content: space-between;
   padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--rpg-border-bronze);
 }
-.character-section-heading h2 {
+.character-section-heading h2,
+.character-spell-loadout h2,
+.character-page .expedition-section-heading h2 {
   font-size: clamp(1.05rem, 2.8cqw, 1.35rem);
 }
 .character-section-heading p,
@@ -212,8 +218,7 @@
 .character-inline-empty,
 .character-equipped-skill p,
 .character-reserve-item-header p,
-.character-reserve-description,
-.character-locked {
+.character-reserve-description {
   font-size: 0.92rem;
   color: var(--rpg-text-muted);
   margin-top: 0.35rem;

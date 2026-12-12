@@ -1,8 +1,7 @@
 import { EquipmentLoadout } from "@/features/expedition/equipment-loadout";
 import { SpellLoadout } from "@/features/expedition/spell-loadout";
 import type { trpcClient } from "@/utils/trpc";
-import { equipmentBuildPreview } from "@loot-game/game/items/equipment/build-preview";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +22,7 @@ export function PreparationBuild({
   party: OwnedCharacter[];
 }) {
   const [tab, setTab] = useState<"equipment" | "spells">("equipment");
+  const panel = useRef<HTMLDivElement>(null);
   return (
     <Dialog>
       <DialogTrigger
@@ -34,6 +34,10 @@ export function PreparationBuild({
       <DialogContent
         className="expedition build-workshop"
         aria-describedby={undefined}
+        onEscapeKeyDown={(event) => {
+          if (panel.current?.querySelector("[data-dragging]"))
+            event.preventDefault();
+        }}
       >
         <DialogTitle>{character.name} · Loadout</DialogTitle>
         <div className="expedition-build-tabs" aria-label="Build section">
@@ -50,7 +54,7 @@ export function PreparationBuild({
             Spell loadout
           </button>
         </div>
-        <div key={tab} className="build-workshop-panel">
+        <div key={tab} ref={panel} className="build-workshop-panel">
           {tab === "equipment" ? (
             <EquipmentLoadout
               key={character.id}
@@ -58,10 +62,7 @@ export function PreparationBuild({
               party={party}
             />
           ) : (
-            <SpellLoadout
-              key={character.id}
-              character={equipmentBuildPreview(character)}
-            />
+            <SpellLoadout key={character.id} character={character} />
           )}
         </div>
       </DialogContent>

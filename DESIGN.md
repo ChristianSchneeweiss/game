@@ -14,6 +14,7 @@ Cinzel carries titles and the game crest. Spectral carries mixed-case names, com
 - Show the realm above its party, encounters and results. Wave portraits reveal the full enemy list. Edit the loadout from the selected hero, keeping preparation in place. A route preview changes the highlighted road. Only the explicit choice commits the party to a path.
 - Use the same entry list for the illustrated Library gallery and the comparison table. Keep the selected entry while switching between them. On narrow screens, move focus between the selected entry and its reading panel.
 - The character sheet and combat share a rig, equipped gear and animation clips. Check the figure at portrait and tile scale. Let players rotate it to see the cape and equipment.
+- On the character sheet and in expedition preparation, drag an item by its icon or choose Equip. Keep the rest of the row free for scrolling. Highlight the matching gear slot in cyan. Spells share one drop area because a build saves up to four spells without a fixed order. Escape cancels the drag and leaves the workshop open.
 - The battle grid remains the source of truth for movement and targets. Scenery frames the playable tiles. Keep Cards, tile controls, replays, reduced motion and failure recovery available.
 
 ## Art sources

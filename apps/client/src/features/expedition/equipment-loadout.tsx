@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { Character } from "@loot-game/game/base-entity";
 import { equipmentBuildPreview } from "@loot-game/game/items/equipment/build-preview";
@@ -25,6 +25,7 @@ export function EquipmentLoadout({
 }) {
   const collection = useQuery(trpc.getMyEquipment.queryOptions());
   const [slot, setSlot] = useState<EquipmentSlot>(initialSlot);
+  const dropTarget = useRef<HTMLButtonElement>(null);
   const [previewId, setPreviewId] = useState<string>();
   const onSaved = async () => {
     await refreshBuilds();
@@ -59,7 +60,7 @@ export function EquipmentLoadout({
       <div className="expedition-section-heading">
         <div>
           <small>Equipment</small>
-          <h3>{character.name}'s gear</h3>
+          <h2>{character.name}'s gear</h2>
           <p className="expedition-muted">
             {Object.values(character.equipped).filter(Boolean).length} /{" "}
             {EQUIPMENT_SLOTS.length} slots filled
@@ -94,10 +95,16 @@ export function EquipmentLoadout({
         </div>
       </div>
       <EquipmentStats character={character} preview={preview} />
-      <div className="expedition-equipment-slots" aria-label="Equipment slots">
+      <div
+        className="expedition-equipment-slots"
+        role="group"
+        aria-label="Equipment slots"
+      >
         {EQUIPMENT_SLOTS.map((value) => (
           <button
             key={value}
+            className="loadout-slot"
+            ref={slot === value ? dropTarget : undefined}
             aria-pressed={slot === value}
             onClick={() => {
               setSlot(value);
@@ -110,7 +117,9 @@ export function EquipmentLoadout({
             />
             <span>
               <small>{value}</small>
-              <strong>{character.equipped[value]?.name ?? "Empty slot"}</strong>
+              <strong aria-live="polite">
+                {character.equipped[value]?.name ?? "Empty slot"}
+              </strong>
             </span>
           </button>
         ))}
@@ -128,6 +137,7 @@ export function EquipmentLoadout({
         key={slot}
         items={items}
         slot={slot}
+        dropTarget={dropTarget}
         characterId={character.id}
         currentId={current?.id}
         previewId={previewId}
